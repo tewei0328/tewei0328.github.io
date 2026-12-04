@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>互動式網頁程式設計學習沙盒 | HTML · CSS · JS</title>
+    <!-- 引入 Tailwind CSS 用於快速構建響應式與現代化介面 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Inter 與 JetBrains Mono 等寬字體) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- 設定 Tailwind 主題與字體 -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+    <!-- ==================== 頂部導覽列 ==================== -->
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20 shadow-sm">
+        <!-- 品牌標題區 -->
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold shadow-md">
+                &lt;/&gt;
+            </div>
+            <div>
+                <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">網頁程式設計學習沙盒</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">即時修改 · 立即預覽 · 輕鬆掌握前端三劍客</p>
+            </div>
+        </div>
+
+        <!-- 教學範例切換與控制按鈕區 -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <!-- 範例選擇下拉選單 -->
+            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">📚 範例：</span>
+                <select id="lessonSelect" class="bg-transparent text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer text-slate-800 dark:text-slate-100">
+                    <option value="welcome" class="dark:bg-slate-800">1. 基礎認識與按鈕互動</option>
+                    <option value="domStyle" class="dark:bg-slate-800">2. DOM 操作與樣式切換</option>
+                    <option value="calculator" class="dark:bg-slate-800">3. 簡易加法計算機邏輯</option>
+                    <option value="todoList" class="dark:bg-slate-800">4. 動態待辦事項清單</option>
+                </select>
+            </div>
+
+            <!-- 自動執行開關 -->
+            <label class="flex items-center gap-1.5 text-xs font-medium cursor-pointer bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 select-none">
+                <input type="checkbox" id="autoRunToggle" checked class="accent-indigo-600 rounded cursor-pointer">
+                <span>自動更新</span>
+            </label>
+
+            <!-- 手動執行按鈕 -->
+            <button id="runBtn" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                <span>▶</span>
+                <span>執行程式碼</span>
+            </button>
+
+            <!-- 重設範例按鈕 -->
+            <button id="resetBtn" title="還原目前範例的初始程式碼" class="bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl transition cursor-pointer">
+                ↺ 重設
+            </button>
+
+            <!-- 深色 / 淺色主題切換按鈕 -->
+            <button id="themeToggle" title="切換深色/淺色模式" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                <span id="themeIcon">☀️</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== 教學提示橫幅 ==================== -->
+    <div id="lessonBanner" class="bg-indigo-50 dark:bg-indigo-950/50 border-b border-indigo-100 dark:border-indigo-900/60 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex items-start sm:items-center gap-2">
+            <span class="bg-indigo-600 text-white text-xs font-bold px-2 py-0.5 rounded-md shrink-0 mt-0.5 sm:mt-0">學習重點</span>
+            <p id="lessonDescription" class="text-indigo-950 dark:text-indigo-200 font-medium">
+                學習 HTML 結構、CSS 漸層按鈕設計，以及使用 JavaScript 監聽點擊事件並輸出訊息到 Console。
+            </p>
+        </div>
+        <span class="text-xs text-indigo-600 dark:text-indigo-400 font-mono shrink-0">💡 提示：支援 Tab 鍵縮排</span>
+    </div>
+
+    <!-- ==================== 主要工作區（左：編輯器 / 右：預覽與主控台） ==================== -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 max-w-full overflow-hidden">
+        
+        <!-- 左側：程式碼編輯區 -->
+        <section class="flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden min-h-[420px] lg:min-h-[calc(100vh-155px)]">
+            <!-- 語言分頁標籤列 -->
+            <div class="flex items-center justify-between bg-slate-100 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 px-3 pt-2">
+                <div class="flex gap-1.5" role="tablist">
+                    <button data-tab="html" class="tab-btn active px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-t border-x border-transparent transition cursor-pointer flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> HTML
+                    </button>
+                    <button data-tab="css" class="tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-t border-x border-transparent transition cursor-pointer flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> CSS
+                    </button>
+                    <button data-tab="js" class="tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-t border-x border-transparent transition cursor-pointer flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span> JavaScript
+                    </button>
+                </div>
+
+                <!-- 複製程式碼按鈕 -->
+                <button id="copyCodeBtn" class="text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white px-2.5 py-1 mb-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer">
+                    📋 複製目前分頁
+                </button>
+            </div>
+
+            <!-- 編輯器說明小標籤 -->
+            <div id="editorHint" class="px-4 py-1.5 bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 font-mono">
+                &lt;!-- HTML 負責網頁的骨架與內容結構 --&gt;
+            </div>
+
+            <!-- 三個語言對應的 Textarea 編輯區 -->
+            <div class="relative flex-1 flex">
+                <textarea id="htmlEditor" spellcheck="false" class="code-editor w-full h-full p-4 font-mono text-sm leading-relaxed bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:outline-none resize-none" placeholder="在此輸入 HTML 程式碼..."></textarea>
+                <textarea id="cssEditor" spellcheck="false" class="code-editor hidden w-full h-full p-4 font-mono text-sm leading-relaxed bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:outline-none resize-none" placeholder="在此輸入 CSS 樣式..."></textarea>
+                <textarea id="jsEditor" spellcheck="false" class="code-editor hidden w-full h-full p-4 font-mono text-sm leading-relaxed bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:outline-none resize-none" placeholder="在此輸入 JavaScript 邏輯..."></textarea>
+            </div>
+        </section>
+
+        <!-- 右側：即時預覽視窗與主控台輸出區 -->
+        <section class="flex flex-col gap-4 min-h-[480px] lg:min-h-[calc(100vh-155px)]">
+            
+            <!-- 上半部：即時畫面預覽 (iframe) -->
+            <div class="flex-[3] flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden min-h-[260px]">
+                <div class="bg-slate-100 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 px-4 py-2 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="flex gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 ml-1">🌐 即時預覽視窗 (Output)</span>
+                    </div>
+                    <span id="statusBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+                        已同步最新畫面
+                    </span>
+                </div>
+                <!-- 沙盒預覽框架 -->
+                <iframe id="previewFrame" title="程式碼即時預覽" sandbox="allow-scripts allow-modals" class="w-full flex-1 bg-white"></iframe>
+            </div>
+
+            <!-- 下半部：主控台 (Console) 輸出區 -->
+            <div class="flex-[2] flex flex-col bg-slate-900 text-slate-100 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden min-h-[180px]">
+                <div class="bg-slate-950 border-b border-slate-800 px-4 py-2 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono font-semibold text-slate-300">&gt;_ Console 主控台輸出</span>
+                        <span id="logCount" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono">0 筆訊息</span>
+                    </div>
+                    <button id="clearConsoleBtn" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded-lg hover:bg-slate-800 transition cursor-pointer">
+                        🗑️ 清除紀錄
+                    </button>
+                </div>
+                <!-- Console 訊息列表容器 -->
+                <div id="consoleOutput" class="flex-1 p-3 font-mono text-xs sm:text-sm overflow-y-auto space-y-1.5">
+                    <div class="text-slate-500 italic">// 這裡會顯示 JavaScript 的 console.log() 與錯誤訊息...</div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- 自訂通知提示框 (Toast) -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        提示訊息
+    </div>
+
+    <!-- ==================== 核心互動邏輯 (JavaScript) ==================== -->
+    <script>
+        /**
+         * 1. 內建教學範例資料庫
+         * 包含四個循序漸進的前端範例，並附帶詳細的繁體中文註解
+         */
+        const LESSONS = {
+            welcome: {
+                description: "學習 HTML 基礎結構、CSS 漸層卡片美化，以及透過 JavaScript 監聽按鈕點擊與 console.log 輸出。",
+                html: `<!-- HTML 負責定義網頁的內容與結構 -->
+<div class="card">
+  <h1>👋 歡迎來到程式設計的世界！</h1>
+  <p>試著修改左邊的程式碼，看看畫面與下方主控台有什麼變化。</p>
+  
+  <!-- 設定 id="magicBtn"，方便等一下用 JavaScript 找到這顆按鈕 -->
+  <button id="magicBtn">點我觸發互動 ✨</button>
+  
+  <p id="counterText" class="counter">目前點擊次數：0</p>
+</div>`,
+                css: `/* CSS 負責網頁的外觀、顏色與排版 */
+body {
+  font-family: system-ui, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 90vh;
+  margin: 0;
+  background-color: #f1f5f9;
+}
+
+.card {
+  background: white;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  text-align: center;
+  max-width: 360px;
+}
+
+h1 {
+  font-size: 1.4rem;
+  color: #1e293b;
+  margin-bottom: 0.5rem;
+}
+
+p {
+  color: #64748b;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+button {
+  margin-top: 1rem;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 99px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+.counter {
+  margin-top: 1rem;
+  font-weight: bold;
+  color: #4f46e5;
+}`,
+                js: `// JavaScript 負責網頁的動態邏輯與互動行為
+console.log("🚀 程式已成功載入！準備好開始互動了嗎？");
+
+// 1. 取得 HTML 元素
+const btn = document.getElementById("magicBtn");
+const counterText = document.getElementById("counterText");
+
+// 2. 宣告一個變數來記錄點擊次數
+let count = 0;
+
+// 3. 監聽按鈕的「點擊 (click)」事件
+btn.addEventListener("click", function() {
+  count = count + 1; // 每次點擊加 1
+  counterText.textContent = "目前點擊次數：" + count;
+  
+  // 在下方的 Console 主控台印出訊息
+  console.log("按鈕被點擊了！目前累計次數：", count);
+});`
+            },
+
+            domStyle: {
+                description: "學習如何透過 JavaScript 動態修改 DOM 元素的 CSS 樣式（背景顏色、圓角與文字內容）。",
+                html: `<div class="container">
+  <h2>🎨 DOM 樣式魔法變色盒</h2>
+  
+  <!-- 這個方塊將會被 JavaScript 動態改變樣式 -->
+  <div id="colorBox" class="box">我是變色方塊</div>
+  
+  <div class="btn-group">
+    <button onclick="changeTheme('#ef4444', '熱情紅', '50%')">變圓形紅</button>
+    <button onclick="changeTheme('#10b981', '森林綠', '16px')">變圓角綠</button>
+    <button onclick="changeTheme('#3b82f6', '海洋藍', '0px')">變直角藍</button>
+  </div>
+</div>`,
+                css: `body {
+  font-family: system-ui, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 90vh;
+  margin: 0;
+  background: #f8fafc;
+}
+
+.container {
+  text-align: center;
+}
+
+.box {
+  width: 160px;
+  height: 160px;
+  margin: 1.5rem auto;
+  background-color: #6366f1;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  border-radius: 16px;
+  /* transition 讓樣式變化具有平滑動畫效果 */
+  transition: all 0.4s ease;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+}
+
+.btn-group {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+button {
+  padding: 8px 14px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+button:hover {
+  background: #f1f5f9;
+}`,
+                js: `// 定義一個函式，接收「顏色」、「文字」與「圓角大小」三個參數
+function changeTheme(color, label, radius) {
+  // 找到網頁上的方塊元素
+  const box = document.getElementById("colorBox");
+  
+  // 透過 .style 屬性直接修改 CSS 樣式
+  box.style.backgroundColor = color;
+  box.style.borderRadius = radius;
+  
+  // 修改方塊內的文字
+  box.textContent = label;
+  
+  // 印出目前狀態到 Console
+  console.log(\`樣式已更新 -> 顏色: \${color}, 圓角: \${radius}\`);
+}`
+            },
+
+            calculator: {
+                description: "學習如何取得使用者在 <input> 輸入框填寫的數字，進行型別轉換（Number）並完成加法運算。",
+                html: `<div class="calc-card">
+  <h2>🧮 簡易加法計算機</h2>
+  
+  <div class="input-row">
+    <input type="number" id="num1" value="12" placeholder="數字 A">
+    <span>+</span>
+    <input type="number" id="num2" value="30" placeholder="數字 B">
+  </div>
+  
+  <button id="calcBtn">計算總和</button>
+  
+  <div class="result-box">
+    計算結果：<span id="result">42</span>
+  </div>
+</div>`,
+                css: `body {
+  font-family: system-ui, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 90vh;
+  margin: 0;
+  background: #eff6ff;
+}
+
+.calc-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.1);
+  text-align: center;
+  width: 300px;
+}
+
+.input-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 1.2rem 0;
+}
+
+input {
+  width: 80px;
+  padding: 8px;
+  font-size: 1.1rem;
+  text-align: center;
+  border: 2px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.result-box {
+  margin-top: 1.2rem;
+  padding: 10px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  font-weight: bold;
+  color: #1e293b;
+}
+
+#result {
+  color: #2563eb;
+  font-size: 1.25rem;
+}`,
+                js: `// 取得按鈕與顯示結果的元素
+const calcBtn = document.getElementById("calcBtn");
+const resultSpan = document.getElementById("result");
+
+calcBtn.addEventListener("click", () => {
+  // 1. 取得輸入框的文字，並用 Number() 轉成數字型別
+  const val1 = Number(document.getElementById("num1").value);
+  const val2 = Number(document.getElementById("num2").value);
+  
+  // 2. 執行加法計算
+  const sum = val1 + val2;
+  
+  // 3. 將結果顯示在畫面上
+  resultSpan.textContent = sum;
+  
+  // 4. 在主控台記錄算式
+  console.log(\`計算過程：\${val1} + \${val2} = \${sum}\`);
+});`
+            },
+
+            todoList: {
+                description: "學習如何動態建立 HTML 元素（document.createElement）並將新的待辦事項加入到清單中。",
+                html: `<div class="todo-app">
+  <h2>📝 迷你待辦清單</h2>
+  <div class="add-box">
+    <input type="text" id="taskInput" placeholder="輸入想做的事情...">
+    <button id="addBtn">新增</button>
+  </div>
+  <ul id="taskList">
+    <li>學習 HTML 與 CSS 基礎</li>
+  </ul>
+</div>`,
+                css: `body {
+  font-family: system-ui, sans-serif;
+  display: flex;
+  justify-content: center;
+  padding-top: 2rem;
+  margin: 0;
+  background: #f8fafc;
+}
+
+.todo-app {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  width: 320px;
+}
+
+.add-box {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+
+input {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+button {
+  background: #0d9488;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+li {
+  padding: 8px 10px;
+  background: #f1f5f9;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+li:hover {
+  background: #e2e8f0;
+}`,
+                js: `const taskInput = document.getElementById("taskInput");
+const addBtn = document.getElementById("addBtn");
+const taskList = document.getElementById("taskList");
+
+addBtn.addEventListener("click", () => {
+  const text = taskInput.value.trim();
+  
+  // 檢查是否有輸入文字
+  if (text === "") {
+    console.warn("⚠️ 請先輸入待辦事項內容！");
+    return;
+  }
+  
+  // 1. 建立一個新的 <li> 元素
+  const li = document.createElement("li");
+  li.textContent = text;
+  
+  // 點擊項目可以切換完成刪除線
+  li.addEventListener("click", () => {
+    li.style.textDecoration = li.style.textDecoration === "line-through" ? "none" : "line-through";
+    console.log("切換項目狀態：", text);
+  });
+  
+  // 2. 將新項目加進 <ul> 清單中
+  taskList.appendChild(li);
+  console.log("✅ 已新增待辦事項：", text);
+  
+  // 3. 清空輸入框
+  taskInput.value = "";
+});`
+            }
+        };
+
+        /**
+         * 2. 取得頁面 DOM 元素參考
+         */
+        const htmlEditor = document.getElementById('htmlEditor');
+        const cssEditor = document.getElementById('cssEditor');
+        const jsEditor = document.getElementById('jsEditor');
+        const previewFrame = document.getElementById('previewFrame');
+        const consoleOutput = document.getElementById('consoleOutput');
+        const logCount = document.getElementById('logCount');
+        const lessonSelect = document.getElementById('lessonSelect');
+        const lessonDescription = document.getElementById('lessonDescription');
+        const autoRunToggle = document.getElementById('autoRunToggle');
+        const runBtn = document.getElementById('runBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const clearConsoleBtn = document.getElementById('clearConsoleBtn');
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const copyCodeBtn = document.getElementById('copyCodeBtn');
+        const editorHint = document.getElementById('editorHint');
+        const statusBadge = document.getElementById('statusBadge');
+        const tabButtons = document.querySelectorAll('.tab-btn');
+
+        let currentTab = 'html';
+        let messageCounter = 0;
+        let debounceTimer = null;
+
+        // 各語言分頁的提示說明文字
+        const TAB_HINTS = {
+            html: '<!-- HTML 負責網頁的骨架與內容結構 -->',
+            css: '/* CSS 負責控制網頁的顏色、字體、間距與版面配置 */',
+            js: '// JavaScript 負責處理互動事件、計算邏輯與動態修改畫面'
+        };
+
+        /**
+         * 3. 顯示右下角輕量提示訊息 (取代 alert)
+         */
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        /**
+         * 4. 分頁切換邏輯 (HTML / CSS / JS)
+         */
+        function switchTab(tabName) {
+            currentTab = tabName;
+
+            // 更新分頁按鈕外觀
+            tabButtons.forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('bg-white', 'dark:bg-slate-900', 'text-indigo-600', 'dark:text-indigo-400', 'border-slate-200', 'dark:border-slate-800');
+                    btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+                } else {
+                    btn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-indigo-600', 'dark:text-indigo-400', 'border-slate-200', 'dark:border-slate-800');
+                    btn.classList.add('text-slate-500', 'dark:text-slate-400');
+                }
+            });
+
+            // 顯示對應的編輯器
+            htmlEditor.classList.toggle('hidden', tabName !== 'html');
+            cssEditor.classList.toggle('hidden', tabName !== 'css');
+            jsEditor.classList.toggle('hidden', tabName !== 'js');
+
+            // 更新提示列文字
+            editorHint.textContent = TAB_HINTS[tabName];
+        }
+
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        /**
+         * 5. Console 主控台訊息渲染邏輯
+         */
+        function clearConsole() {
+            consoleOutput.innerHTML = '';
+            messageCounter = 0;
+            updateLogCount();
+        }
+
+        function updateLogCount() {
+            logCount.textContent = `${messageCounter} 筆訊息`;
+        }
+
+        function appendConsoleMessage(type, args) {
+            // 若是第一次輸出，先清除預設提示文字
+            if (messageCounter === 0) {
+                consoleOutput.innerHTML = '';
+            }
+            messageCounter++;
+            updateLogCount();
+
+            const line = document.createElement('div');
+            const time = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+
+            // 根據訊息類型設定顏色與圖示
+            let badgeClass = 'text-emerald-400';
+            let prefix = '›';
+            if (type === 'warn') {
+                badgeClass = 'text-amber-400 bg-amber-950/40 px-1.5 py-0.5 rounded';
+                prefix = '⚠️';
+            } else if (type === 'error') {
+                badgeClass = 'text-rose-400 bg-rose-950/50 px-1.5 py-0.5 rounded';
+                prefix = '❌';
+            }
+
+            line.className = `flex items-start gap-2 border-b border-slate-800/70 pb-1 ${badgeClass}`;
+            line.innerHTML = `
+                <span class="text-slate-500 text-[11px] shrink-0 select-none">[${time}]</span>
+                <span class="shrink-0 select-none">${prefix}</span>
+                <span class="break-all whitespace-pre-wrap">${escapeHtml(args.join(' '))}</span>
+            `;
+
+            consoleOutput.appendChild(line);
+            // 自動捲動到最底部
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+
+        // 防止 HTML 標籤在 Console 中被誤解析
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        // 監聽來自預覽 iframe 傳回的 postMessage 主控台訊息
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.source === 'sandbox-console') {
+                appendConsoleMessage(event.data.type, event.data.args);
+            }
+        });
+
+        /**
+         * 6. 組合程式碼並更新即時預覽視窗 (iframe)
+         */
+        function runCode() {
+            clearConsole();
+
+            const htmlCode = htmlEditor.value;
+            const cssCode = cssEditor.value;
+            const jsCode = jsEditor.value;
+
+            // 注入攔截 console.log / warn / error 與全域錯誤的腳本
+            const consoleInterceptor = `
+                <script>
+                    (function() {
+                        const sendToParent = (type, args) => {
+                            const formatted = Array.from(args).map(item => {
+                                if (typeof item === 'object' && item !== null) {
+                                    try { return JSON.stringify(item); } catch (e) { return String(item); }
+                                }
+                                return String(item);
+                            });
+                            window.parent.postMessage({
+                                source: 'sandbox-console',
+                                type: type,
+                                args: formatted
+                            }, '*');
+                        };
+
+                        console.log = function(...args) { sendToParent('log', args); };
+                        console.warn = function(...args) { sendToParent('warn', args); };
+                        console.error = function(...args) { sendToParent('error', args); };
+
+                        window.onerror = function(message, source, lineno) {
+                            sendToParent('error', [message + ' (第 ' + lineno + ' 行)']);
+                        };
+                    })();
+                <\/script>
+            `;
+
+            // 組合成完整的 HTML 文件字串
+            const fullDocument = `
+                <!DOCTYPE html>
+                <html lang="zh-TW">
+                <head>
+                    <meta charset="UTF-8">
+                    <style>${cssCode}</style>
+                    ${consoleInterceptor}
+                </head>
+                <body>
+                    ${htmlCode}
+                    <script>
+                        try {
+                            ${jsCode}
+                        } catch (err) {
+                            console.error(err.name + ': ' + err.message);
+                        }
+                    <\/script>
+                </body>
+                </html>
+            `;
+
+            // 更新 iframe 內容
+            previewFrame.srcdoc = fullDocument;
+
+            // 更新狀態標籤
+            statusBadge.textContent = '已同步最新畫面';
+            statusBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400';
+        }
+
+        /**
+         * 7. 載入指定的教學範例
+         */
+        function loadLesson(lessonKey) {
+            const lesson = LESSONS[lessonKey];
+            if (!lesson) return;
+
+            lessonDescription.textContent = lesson.description;
+            htmlEditor.value = lesson.html;
+            cssEditor.value = lesson.css;
+            jsEditor.value = lesson.js;
+
+            runCode();
+        }
+
+        /**
+         * 8. 綁定編輯器事件（支援自動更新防抖與 Tab 鍵縮排）
+         */
+        [htmlEditor, cssEditor, jsEditor].forEach(editor => {
+            // 輸入時觸發自動更新
+            editor.addEventListener('input', () => {
+                if (autoRunToggle.checked) {
+                    statusBadge.textContent = '輸入中...';
+                    statusBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400';
+                    
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(runCode, 500);
+                } else {
+                    statusBadge.textContent = '尚未執行修改';
+                    statusBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+                }
+            });
+
+            // 支援在 textarea 中按 Tab 鍵插入兩個空白鍵縮排
+            editor.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const start = editor.selectionStart;
+                    const end = editor.selectionEnd;
+                    editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
+                    editor.selectionStart = editor.selectionEnd = start + 2;
+                }
+            });
+        });
+
+        /**
+         * 9. 綁定控制按鈕事件
+         */
+        lessonSelect.addEventListener('change', (e) => {
+            loadLesson(e.target.value);
+            showToast('已切換教學範例');
+        });
+
+        runBtn.addEventListener('click', () => {
+            runCode();
+            showToast('程式碼已執行');
+        });
+
+        resetBtn.addEventListener('click', () => {
+            loadLesson(lessonSelect.value);
+            showToast('已還原目前範例的初始程式碼');
+        });
+
+        clearConsoleBtn.addEventListener('click', () => {
+            clearConsole();
+            consoleOutput.innerHTML = '<div class="text-slate-500 italic">// 主控台已清除</div>';
+        });
+
+        // 複製目前分頁的程式碼
+        copyCodeBtn.addEventListener('click', () => {
+            const activeEditor = currentTab === 'html' ? htmlEditor : (currentTab === 'css' ? cssEditor : jsEditor);
+            activeEditor.select();
+            try {
+                document.execCommand('copy');
+                showToast(`已複製 ${currentTab.toUpperCase()} 程式碼！`);
+            } catch (err) {
+                showToast('複製失敗，請手動選取複製');
+            }
+            window.getSelection().removeAllRanges();
+        });
+
+        // 深色 / 淺色模式切換
+        themeToggle.addEventListener('click', () => {
+            const htmlEl = document.documentElement;
+            const isDark = htmlEl.classList.toggle('dark');
+            themeIcon.textContent = isDark ? '☀️' : '🌙';
+            showToast(isDark ? '已切換至深色開發者模式' : '已切換至淺色模式');
+        });
+
+        /**
+         * 10. 頁面載入初始化
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            switchTab('html');
+            loadLesson('welcome');
+        });
+    </script>
+</body>
+</html>
