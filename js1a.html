@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML、CSS、JavaScript 互動程式教學</title>
+  <style>
+    :root {
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #dbe3ee;
+      --panel: #f8fafc;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --yellow: #fef9c3;
+      --yellow-line: #eab308;
+      --green: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
+      color: var(--ink);
+      background: #f1f5f9;
+      line-height: 1.7;
+    }
+    header {
+      color: white;
+      padding: 48px 20px 42px;
+      background: linear-gradient(135deg, #172554, #2563eb);
+    }
+    header .inner, main { max-width: 1080px; margin: auto; }
+    header h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 4vw, 2.7rem); }
+    header p { margin: 0; color: #dbeafe; font-size: 1.05rem; }
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 10px max(16px, calc((100% - 1080px)/2));
+      background: rgba(255,255,255,.96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+    nav a {
+      flex: 0 0 auto; text-decoration: none; color: #334155;
+      padding: 7px 12px; border-radius: 999px; font-size: .92rem;
+    }
+    nav a:hover { background: var(--blue-soft); color: var(--blue); }
+    main { padding: 26px 18px 60px; }
+    section {
+      background: white; border: 1px solid var(--line);
+      border-radius: 16px; padding: 24px; margin: 0 0 20px;
+      box-shadow: 0 4px 16px rgba(15,23,42,.035);
+      scroll-margin-top: 76px;
+    }
+    h2 { margin: 0 0 12px; font-size: 1.45rem; }
+    h3 { margin: 18px 0 8px; font-size: 1.08rem; }
+    p { margin: 8px 0 12px; }
+    .lead { color: var(--muted); margin-top: -4px; }
+    .tag {
+      display: inline-block; padding: 2px 9px; border-radius: 999px;
+      font-size: .78rem; font-weight: 700; margin-right: 6px;
+      background: var(--blue-soft); color: #1d4ed8;
+    }
+    .three {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    }
+    .concept {
+      border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+      background: #fff;
+    }
+    .concept h3 { margin-top: 0; }
+    .concept .symbol { font-size: 1.6rem; }
+    .demo {
+      border: 2px dashed #93c5fd; background: #f8fbff;
+      border-radius: 14px; padding: 20px; margin-top: 14px;
+    }
+    .demo-card {
+      max-width: 480px; margin: 10px auto; text-align: center;
+      padding: 24px; border: 1px solid #cbd5e1; border-radius: 12px;
+      background: white; transition: background .2s, border-color .2s;
+    }
+    .demo-card.highlight { background: var(--yellow); border-color: var(--yellow-line); }
+    .demo-card h3 { font-size: 1.35rem; margin: 0 0 8px; }
+    .demo-card p { color: #475569; }
+    button {
+      border: 0; border-radius: 8px; padding: 9px 16px; margin: 5px;
+      background: var(--blue); color: white; font-size: 1rem;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(.93); }
+    button.secondary { background: #475569; }
+    button.outline { background: white; color: #334155; border: 1px solid #cbd5e1; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    .status { min-height: 1.7em; }
+    .code-wrap { margin: 12px 0 16px; }
+    .code-title {
+      background: #1e293b; color: #e2e8f0; padding: 8px 13px;
+      border-radius: 9px 9px 0 0; font-size: .88rem;
+    }
+    pre {
+      margin: 0; padding: 16px; overflow-x: auto;
+      color: #e2e8f0; background: #0f172a;
+      border-radius: 0 0 9px 9px; font-size: .88rem; line-height: 1.6;
+      tab-size: 2;
+    }
+    code { font-family: Consolas, "Courier New", monospace; }
+    .explain {
+      border-left: 4px solid #60a5fa; padding: 10px 14px;
+      margin: 12px 0; background: var(--blue-soft); border-radius: 0 8px 8px 0;
+    }
+    .steps { counter-reset: step; list-style: none; padding: 0; }
+    .steps li {
+      counter-increment: step; position: relative; padding: 4px 0 14px 42px;
+    }
+    .steps li::before {
+      content: counter(step); position: absolute; left: 0; top: 3px;
+      width: 28px; height: 28px; border-radius: 50%;
+      display: grid; place-items: center; background: var(--blue); color: white;
+      font-weight: 700;
+    }
+    .note { color: var(--muted); font-size: .92rem; }
+    .quiz {
+      background: #f8fafc; border: 1px solid var(--line);
+      border-radius: 12px; padding: 16px; margin-top: 12px;
+    }
+    .quiz button { margin-left: 0; }
+    #quizAnswer { font-weight: 600; min-height: 1.5em; }
+    footer { text-align: center; color: var(--muted); padding: 0 16px 30px; font-size: .9rem; }
+    @media (max-width: 720px) {
+      .three { grid-template-columns: 1fr; }
+      section { padding: 18px; }
+      header { padding-top: 34px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <h1>HTML、CSS、JavaScript 互動程式教學</h1>
+    <p>從網頁結構、視覺設計到互動事件：用一個計數器看懂前端程式如何合作。</p>
+  </div>
+</header>
+
+<nav aria-label="課程導覽">
+  <a href="#overview">三者分工</a>
+  <a href="#demo">實際操作</a>
+  <a href="#html">HTML</a>
+  <a href="#css">CSS</a>
+  <a href="#js">JavaScript</a>
+  <a href="#flow">執行流程</a>
+  <a href="#practice">課堂練習</a>
+</nav>
+
+<main>
+  <section id="overview">
+    <span class="tag">第一部分</span>
+    <h2>一、HTML、CSS、JavaScript 各自負責什麼？</h2>
+    <p class="lead">可以把網頁想像成一間教室：先有空間與物件，再做裝潢，最後加入可以操作的功能。</p>
+    <div class="three">
+      <article class="concept">
+        <div class="symbol">🧱</div>
+        <h3>HTML：網頁結構</h3>
+        <p>決定頁面有哪些內容，例如標題、文字、按鈕、計數器，以及每個元素的識別名稱（id）。</p>
+        <p><strong>關鍵字：</strong>元素、標籤、內容、id</p>
+      </article>
+      <article class="concept">
+        <div class="symbol">🎨</div>
+        <h3>CSS：外觀與排版</h3>
+        <p>控制顏色、字型、間距、邊框、圓角，以及按下按鈕後可以切換的高亮樣式。</p>
+        <p><strong>關鍵字：</strong>選擇器、屬性、類別 class</p>
+      </article>
+      <article class="concept">
+        <div class="symbol">⚙️</div>
+        <h3>JavaScript：互動與邏輯</h3>
+        <p>管理計數資料、監聽使用者點擊，並更新畫面或切換 CSS 類別。</p>
+        <p><strong>關鍵字：</strong>變數、函式、事件、DOM</p>
+      </article>
+    </div>
+    <div class="explain"><strong>一句話記憶：</strong>HTML 決定「有什麼」，CSS 決定「長什麼樣」，JavaScript 決定「可以做什麼」。</div>
+  </section>
+
+  <section id="demo">
+    <span class="tag">第二部分</span>
+    <h2>二、實際執行成果：互動計數器</h2>
+    <p class="lead">請直接點擊按鈕。這個示範區就是本課程程式的執行結果。</p>
+    <div class="demo">
+      <div class="demo-card" id="box">
+        <h3>計數器：<span id="count">0</span></h3>
+        <p class="status" id="status" aria-live="polite">目前狀態：尚未點擊</p>
+        <button id="addBtn">+1</button>
+        <button class="secondary" id="resetBtn">重設</button>
+        <button class="outline" id="themeBtn">切換高亮</button>
+      </div>
+      <p class="note" style="text-align:center">操作提示：按「+1」增加數字；按「重設」歸零；按「切換高亮」改變卡片背景。</p>
+    </div>
+    <h3>觀察看看</h3>
+    <ul>
+      <li>點擊「+1」後，數字與狀態文字會一起更新。</li>
+      <li>點擊「重設」後，數字回到 0，狀態顯示「已重設」。</li>
+      <li>點擊「切換高亮」後，卡片會套用或移除黃色背景。</li>
+    </ul>
+  </section>
+
+  <section id="html">
+    <span class="tag">第三部分</span>
+    <h2>三、HTML 程式碼：建立網頁元素</h2>
+    <p>HTML 使用標籤描述頁面內容。以下是計數器的核心結構：</p>
+    <div class="code-wrap">
+      <div class="code-title">HTML｜網頁結構</div>
+      <pre><code>&lt;div id="box" class="card"&gt;
+  &lt;h2&gt;計數器：&lt;span id="count"&gt;0&lt;/span&gt;&lt;/h2&gt;
+  &lt;p id="status"&gt;目前狀態：尚未點擊&lt;/p&gt;
+  &lt;button id="addBtn"&gt;+1&lt;/button&gt;
+  &lt;button id="resetBtn"&gt;重設&lt;/button&gt;
+  &lt;button id="themeBtn"&gt;切換高亮&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+    <h3>逐項解說</h3>
+    <ul>
+      <li><code>&lt;div&gt;</code>：建立一個區塊，將計數器相關元素包在一起。</li>
+      <li><code>id="box"</code>：給區塊一個唯一識別名稱，JavaScript 可以用它找到這個元素。</li>
+      <li><code>class="card"</code>：指定 CSS 類別，讓卡片套用共同外觀。</li>
+      <li><code>&lt;span id="count"&gt;0&lt;/span&gt;</code>：顯示計數數字，初始值是 0。</li>
+      <li><code>id="status"</code>：讓 JavaScript 可以更新狀態文字。</li>
+      <li>三個按鈕分別有自己的 id，方便程式辨識使用者點擊了哪一個按鈕。</li>
+    </ul>
+    <div class="explain">教學重點：HTML 的 <code>id</code> 是元素的識別名稱；JavaScript 會利用這些名稱找到並操作元素。</div>
+  </section>
+
+  <section id="css">
+    <span class="tag">第四部分</span>
+    <h2>四、CSS 程式碼：設計網頁外觀</h2>
+    <p>CSS 選擇 HTML 元素，再指定要呈現的樣式。</p>
+    <div class="code-wrap">
+      <div class="code-title">CSS｜卡片與高亮樣式</div>
+      <pre><code>.card {
+  padding: 24px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+}
+
+.highlight {
+  background-color: #fef9c3;
+  border-color: #eab308;
+}
+
+button {
+  padding: 8px 16px;
+  margin: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}</code></pre>
+    </div>
+    <h3>逐項解說</h3>
+    <ul>
+      <li><code>.card</code>：前面的句點代表選擇 class 名稱為 card 的元素。</li>
+      <li><code>padding</code>：內容與邊框之間的內距。</li>
+      <li><code>border</code>：設定邊框的粗細、樣式與顏色。</li>
+      <li><code>border-radius</code>：讓卡片四角變圓。</li>
+      <li><code>.highlight</code>：預先定義黃色高亮效果，等待 JavaScript 切換。</li>
+      <li><code>cursor: pointer</code>：滑鼠移到按鈕上時顯示可點擊的手形游標。</li>
+    </ul>
+    <div class="explain">教學重點：CSS 的 <code>.highlight</code> 只負責定義外觀；真正決定何時套用它的是 JavaScript。</div>
+  </section>
+
+  <section id="js">
+    <span class="tag">第五部分</span>
+    <h2>五、JavaScript 程式碼：讓網頁動起來</h2>
+    <h3>1. 建立變數並找到 HTML 元素</h3>
+    <div class="code-wrap">
+      <div class="code-title">JavaScript｜資料與元素</div>
+      <pre><code>let count = 0;
+
+const box = document.getElementById("box");
+const countEl = document.getElementById("count");
+const statusEl = document.getElementById("status");</code></pre>
+    </div>
+    <ul>
+      <li><code>let count = 0</code>：建立可改變的變數 count，初始值為 0。</li>
+      <li><code>const</code>：宣告不重新指派的變數，用來保存找到的 HTML 元素。</li>
+      <li><code>document.getElementById("count")</code>：在目前網頁中尋找 id 為 count 的元素。</li>
+    </ul>
+
+    <h3>2. 建立 render() 函式，更新畫面</h3>
+    <div class="code-wrap">
+      <div class="code-title">JavaScript｜畫面更新</div>
+      <pre><code>function render() {
+  countEl.textContent = count;
+  statusEl.textContent = `目前狀態：已點擊 ${count} 次`;
+}</code></pre>
+    </div>
+    <p><code>function</code> 用來定義函式。呼叫 <code>render()</code> 時，程式會把最新的 count 數值與狀態文字放到網頁上。</p>
+    <p><code>textContent</code> 是元素的文字內容；等號右邊的新值會取代原本顯示的文字。</p>
+
+    <h3>3. 監聽 +1 按鈕</h3>
+    <div class="code-wrap">
+      <div class="code-title">JavaScript｜增加計數</div>
+      <pre><code>document.getElementById("addBtn")
+  .addEventListener("click", () =&gt; {
+    count += 1;
+    render();
+  });</code></pre>
+    </div>
+    <ul>
+      <li><code>addEventListener</code>：替元素註冊事件監聽器。</li>
+      <li><code>"click"</code>：指定要監聽的是滑鼠點擊事件。</li>
+      <li><code>count += 1</code>：將 count 增加 1。</li>
+      <li><code>render()</code>：資料改變後，重新更新畫面。</li>
+    </ul>
+
+    <h3>4. 監聽重設按鈕</h3>
+    <div class="code-wrap">
+      <div class="code-title">JavaScript｜重設計數</div>
+      <pre><code>document.getElementById("resetBtn")
+  .addEventListener("click", () =&gt; {
+    count = 0;
+    statusEl.textContent = "目前狀態：已重設";
+    countEl.textContent = count;
+  });</code></pre>
+    </div>
+    <p>點擊重設後，將 count 設回 0，再分別更新狀態文字與數字。</p>
+
+    <h3>5. 監聽高亮按鈕</h3>
+    <div class="code-wrap">
+      <div class="code-title">JavaScript｜切換 CSS 類別</div>
+      <pre><code>document.getElementById("themeBtn")
+  .addEventListener("click", () =&gt; {
+    box.classList.toggle("highlight");
+  });</code></pre>
+    </div>
+    <p><code>classList.toggle("highlight")</code> 會切換元素是否具有 highlight 類別：原本沒有就加入，原本有就移除。</p>
+    <div class="explain">教學重點：JavaScript 不必直接修改背景顏色，只要切換 CSS 類別，就能改變元素外觀。這樣可以把程式邏輯與視覺設計分開管理。</div>
+  </section>
+
+  <section id="flow">
+    <span class="tag">第六部分</span>
+    <h2>六、整個程式的執行流程</h2>
+    <ol class="steps">
+      <li><strong>瀏覽器讀取 HTML：</strong>建立卡片、標題、文字與三個按鈕。</li>
+      <li><strong>瀏覽器套用 CSS：</strong>設定卡片、按鈕、字型、間距與顏色。</li>
+      <li><strong>JavaScript 開始執行：</strong>建立 count 變數，並找到需要操作的 HTML 元素。</li>
+      <li><strong>註冊事件：</strong>告訴瀏覽器，三個按鈕被點擊時分別要執行什麼程式。</li>
+      <li><strong>使用者點擊按鈕：</strong>事件觸發，JavaScript 修改資料或 CSS 類別。</li>
+      <li><strong>更新畫面：</strong>瀏覽器呈現最新的數字、文字或背景樣式。</li>
+    </ol>
+    <div class="explain"><strong>核心觀念：</strong>使用者操作 → 事件觸發 → JavaScript 執行 → 更新資料或樣式 → 瀏覽器呈現結果。</div>
+  </section>
+
+  <section id="practice">
+    <span class="tag">第七部分</span>
+    <h2>七、課堂小練習</h2>
+    <p>請思考以下問題，確認是否理解三種技術的分工。</p>
+    <div class="quiz">
+      <strong>問題 1：如果要把按鈕背景改成紅色，主要應該修改哪一部分？</strong>
+      <div>
+        <button class="outline" data-answer="HTML 負責結構；按鈕顏色屬於 CSS 樣式。">HTML</button>
+        <button class="outline" data-answer="正確！CSS 負責控制按鈕的顏色、字型與外觀。">CSS</button>
+        <button class="outline" data-answer="JavaScript 負責互動邏輯；一般外觀設計主要由 CSS 負責。">JavaScript</button>
+      </div>
+      <p id="quizAnswer" aria-live="polite"></p>
+    </div>
+    <div class="quiz">
+      <strong>問題 2：如果按下 +1 後，要讓數字增加，主要是哪一部分負責？</strong>
+      <div>
+        <button class="outline" data-answer="HTML 提供按鈕與數字的結構，但不負責處理點擊後的計算。">HTML</button>
+        <button class="outline" data-answer="CSS 負責外觀，不負責計算數字。">CSS</button>
+        <button class="outline" data-answer="正確！JavaScript 監聽 click 事件，將 count 加 1，再更新畫面。">JavaScript</button>
+      </div>
+      <p id="quizAnswer2" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>課程總結</h2>
+    <p>這個小型計數器示範了前端網頁最基本的合作方式：</p>
+    <ul>
+      <li><strong>HTML：</strong>建立計數器與按鈕。</li>
+      <li><strong>CSS：</strong>設計卡片外觀與高亮效果。</li>
+      <li><strong>JavaScript：</strong>處理點擊事件、計數邏輯與畫面更新。</li>
+    </ul>
+    <p class="note">延伸挑戰：試著增加一個「-1」按鈕，讓計數器可以減少；或增加一個按鈕，將卡片文字改成「歡迎來上課！」。</p>
+  </section>
+</main>
+
+<footer>HTML × CSS × JavaScript｜互動網頁入門教學</footer>
+
+<script>
+  // 1. 建立資料狀態
+  let count = 0;
+
+  // 2. 取得需要操作的 HTML 元素
+  const box = document.getElementById("box");
+  const countEl = document.getElementById("count");
+  const statusEl = document.getElementById("status");
+
+  // 3. 將最新資料呈現在畫面上
+  function render() {
+    countEl.textContent = count;
+    statusEl.textContent = `目前狀態：已點擊 ${count} 次`;
+  }
+
+  // 4. +1：增加數字並更新畫面
+  document.getElementById("addBtn").addEventListener("click", () => {
+    count += 1;
+    render();
+  });
+
+  // 5. 重設：數字歸零並更新提示
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    count = 0;
+    statusEl.textContent = "目前狀態：已重設";
+    countEl.textContent = count;
+  });
+
+  // 6. 高亮：切換 CSS 類別
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    box.classList.toggle("highlight");
+  });
+
+  // 7. 課堂選擇題：點選答案後顯示回饋
+  document.querySelectorAll(".quiz").forEach((quiz, index) => {
+    const answer = quiz.querySelector("p");
+    quiz.querySelectorAll("button").forEach(button => {
+      button.addEventListener("click", () => {
+        answer.textContent = button.dataset.answer;
+      });
+    });
+  });
+</script>
+</body>
+</html>
