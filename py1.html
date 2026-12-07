@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 入門互動教室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#EEF2F8; --surface:#FFFFFF; --ink:#101B33; --muted:#56627D; --line:#D5DDEB;
+  --blue:#2448D8; --on-blue:#FFFFFF; --blue-soft:#E3E9FC;
+  --hl:#F2B705; --hl-soft:rgba(255,216,77,.34);
+  --ok:#157A4F; --ok-soft:#DDF3E8; --bad:#B93232; --bad-soft:#FBE3E3;
+  --warn:#B36B00; --warn-soft:#FFF1D6;
+  --code-bg:#13203D; --code-ink:#E7EDFB; --code-dim:#7D8BAA;
+  --serif:"Noto Serif TC","Songti TC","Source Han Serif TC","PMingLiU",serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:"JetBrains Mono","Noto Sans Mono CJK TC","Source Han Mono TC",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0C1220; --surface:#141D33; --ink:#E5EBF9; --muted:#9AA7C4; --line:#26324F;
+    --blue:#8CA7FF; --on-blue:#0C1220; --blue-soft:#1D2A52;
+    --hl:#FFD84D; --hl-soft:rgba(255,216,77,.2);
+    --ok:#5BD59B; --ok-soft:#14352A; --bad:#FF8A8A; --bad-soft:#3A1D22;
+    --warn:#FFC25C; --warn-soft:#3A2D12;
+    --code-bg:#0A1020; --code-ink:#E7EDFB;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.85 var(--sans);-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{animation:none !important;transition:none !important}
+}
+.skip{position:absolute;left:-999px;top:8px;background:var(--blue);color:var(--on-blue);padding:8px 14px;border-radius:8px;z-index:50}
+.skip:focus{left:8px}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+code{font-family:var(--mono);font-size:.9em;background:var(--blue-soft);padding:1px 7px;border-radius:5px}
+.muted{color:var(--muted)}
+
+/* layout */
+.shell{display:grid;grid-template-columns:268px minmax(0,1fr);max-width:1200px;margin:0 auto}
+.toc{position:sticky;top:0;align-self:start;height:100vh;padding:30px 20px;border-right:1px solid var(--line);overflow:auto}
+.brand{font:900 1.15rem/1.4 var(--serif);margin:0 0 22px;letter-spacing:.03em}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.toc a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:.95rem;line-height:1.4}
+.toc a:hover{color:var(--ink);background:var(--blue-soft)}
+.toc a.current{color:var(--ink);background:var(--blue-soft);font-weight:500}
+.toc .num{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:600 .8rem/1 var(--mono);color:var(--muted)}
+.toc a.done .num{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.toc .short{display:none}
+.progress{margin-top:22px;font-size:.88rem;color:var(--muted)}
+main{padding:44px clamp(18px,4vw,56px) 96px;max-width:900px;min-width:0}
+
+/* hero */
+.hero h1{font:900 clamp(2.1rem,6.5vw,3.4rem)/1.25 var(--serif);letter-spacing:.03em;margin:0 0 14px}
+.lead{font-size:1.15rem;margin:0 0 8px}
+.hero p{max-width:34em}
+.hero .actions{margin:22px 0 30px}
+
+/* units */
+.unit{margin-top:64px;padding-top:44px;border-top:1px solid var(--line)}
+.unit h2{display:flex;align-items:center;gap:14px;margin:0 0 4px;font:700 1.7rem/1.3 var(--serif)}
+.unit-no{flex:none;width:40px;height:40px;border-radius:10px;background:var(--blue);color:var(--on-blue);display:grid;place-items:center;font:700 1.2rem/1 var(--serif)}
+.sub{margin:0 0 22px;color:var(--muted)}
+.unit h3{font:700 1.15rem/1.4 var(--serif);margin:30px 0 6px}
+.unit p{margin:12px 0;max-width:40em}
+.unit ul,.unit ol.plain{padding-left:1.3em;max-width:40em}
+.unit li{margin:6px 0}
+dl.terms{display:grid;gap:12px;margin:18px 0;max-width:42em}
+dl.terms div{display:grid;grid-template-columns:7.5em 1fr;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+dl.terms dt{font-weight:700}
+dl.terms dd{margin:0}
+@media (max-width:560px){dl.terms div{grid-template-columns:1fr;gap:2px}}
+
+.callout{margin:20px 0;padding:12px 16px;border-left:4px solid var(--blue);background:var(--blue-soft);border-radius:0 8px 8px 0;max-width:42em}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout p{margin:4px 0}
+.tbl-wrap{overflow-x:auto;margin:16px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:.95rem;min-width:420px}
+.tbl th,.tbl td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{font-weight:500;color:var(--muted);white-space:nowrap}
+
+/* code styling */
+.codeface{font-family:var(--mono);font-size:15px;line-height:1.75}
+.snippet,.lines.static{margin:14px 0;border-radius:10px;background:var(--code-bg);color:var(--code-ink);padding:14px 0;overflow-x:auto;font-family:var(--mono);font-size:15px;line-height:1.75}
+.line{display:flex;min-width:max-content}
+.line .no{flex:none;width:calc(2.6em + 24px);padding:0 10px 0 14px;text-align:right;color:var(--code-dim);user-select:none}
+.line .src{white-space:pre;padding:0 14px 0 6px}
+.line.cur{background:rgba(255,216,77,.2);box-shadow:inset 3px 0 0 #FFD84D}
+.line.cur.err{background:rgba(255,100,100,.24);box-shadow:inset 3px 0 0 #FF6B6B}
+.line.hit{background:rgba(255,216,77,.14);box-shadow:inset 3px 0 0 #FFD84D}
+.line.dim{opacity:.4}
+.t-k{color:#9DB7FF;font-weight:600}.t-s{color:#9BE3B0}.t-n{color:#FFC98A}.t-c{color:#7D8BAA;font-style:italic}.t-f{color:#C9B6FF}
+
+/* buttons */
+.btn{font:500 .9rem/1 var(--sans);padding:0 16px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover:not(:disabled){border-color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover:not(:disabled){color:var(--ink);border-color:var(--line)}
+.btn.big{min-height:46px;padding:0 24px;font-size:1rem}
+.btn:disabled{opacity:.45;cursor:default}
+.chip{font:400 .85rem/1 var(--sans);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--blue)}
+.chip[aria-pressed="true"]{background:var(--blue-soft);border-color:var(--blue);font-weight:500}
+.chip.bad{border-style:dashed;color:var(--bad)}
+
+/* runner */
+.runner{margin:20px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.runner-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
+.runner-title{font-weight:500;font-size:.95rem}
+.runner-actions{display:flex;gap:8px;flex-wrap:wrap}
+.variants{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.codebox{display:flex;background:var(--code-bg);color:var(--code-ink);font-family:var(--mono);font-size:15px;line-height:1.75;padding:14px 0;min-height:60px}
+.codebox:focus-within{box-shadow:inset 0 0 0 2px var(--blue)}
+.codebox.stepping{padding:14px 0}
+.gutter{flex:none;width:calc(2.6em + 24px);margin:0;padding:0 10px 0 14px;text-align:right;color:var(--code-dim);user-select:none;font:inherit}
+.editor{flex:1;min-width:0;margin:0;padding:0 14px 0 6px;border:0;outline:0;resize:none;background:transparent;color:inherit;font:inherit;white-space:pre;overflow-x:auto;overflow-y:hidden;tab-size:4}
+.codebox .lines{flex:1;min-width:0;overflow-x:auto}
+.codebox.stepping .gutter{display:none}
+.stepinfo{padding:12px 14px;border-top:1px solid var(--line)}
+.stepnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stepcount{font-size:.88rem;color:var(--muted);margin:0 6px}
+.note{margin:12px 0 10px;padding:9px 13px;background:var(--hl-soft);border-radius:8px;font-weight:500;max-width:none !important}
+.vars{display:flex;flex-wrap:wrap;gap:6px}
+.var{font:400 .88rem/1.6 var(--mono);padding:2px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.var.chg{border-color:var(--hl);background:var(--hl-soft)}
+.out{border-top:1px solid var(--line)}
+.out-head{padding:9px 14px 0;font-size:.85rem;color:var(--muted)}
+.out-body{margin:0;padding:6px 14px 14px;min-height:3.4em;font:400 15px/1.7 var(--mono);white-space:pre-wrap;word-break:break-word}
+.err{color:var(--bad)}
+.chal-actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.chal-fb{margin:0 14px 12px;padding:10px 14px;border-radius:8px}
+.chal-fb.ok{background:var(--ok-soft);border:1px solid var(--ok)}
+.chal-fb.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+.chal-extra{margin:0 14px 14px}
+.chal-extra .lines.static{margin:6px 0 0}
+.chal{margin:34px 0}
+
+/* labs */
+.lab{margin:20px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:16px}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin-bottom:16px}
+.lab label{display:flex;align-items:center;gap:8px;font-size:.95rem}
+.lab input[type=number]{font:inherit;width:6em;min-height:38px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.lab select{font:inherit;min-height:38px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.lab input[type=range]{width:min(220px,100%);accent-color:var(--blue)}
+.lab input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:760px){.lab-grid{grid-template-columns:1fr}}
+.mini-title{font-size:.88rem;color:var(--muted);margin-bottom:6px}
+.lab .lines.static{margin:0}
+.chain{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.chain li{padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:.92rem;line-height:1.6;margin:0}
+.chain li.taken{border-color:var(--ok);background:var(--ok-soft)}
+.chain li.no{opacity:.75}
+.chain li.skip{opacity:.5;border-style:dashed}
+.result{margin-top:14px;font:700 1.1rem/1.5 var(--sans)}
+.result span{font-family:var(--mono);color:var(--blue)}
+.hint{margin:14px 0 0;color:var(--muted);font-size:.95rem;max-width:none !important}
+.rounds{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.round{min-width:6em;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.88rem;line-height:1.5}
+.round .k{color:var(--muted);font-size:.78rem}
+.round .i{font:600 .95rem/1.5 var(--mono)}
+.round .o{font:400 .88rem/1.5 var(--mono);color:var(--blue)}
+.round.fresh{animation:pop .3s ease-out}
+@keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+
+/* quiz */
+.quiz-head{margin:8px 0 18px;color:var(--muted)}
+.q{border:0;margin:0 0 30px;padding:0;min-width:0}
+.q legend{font-weight:700;padding:0;margin-bottom:8px}
+.opts{display:grid;gap:8px;margin-top:10px;max-width:34em}
+.opt{text-align:left;font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt:disabled{cursor:default;opacity:1;color:var(--ink)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right::before{content:"✓ ";color:var(--ok);font-weight:700}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong::before{content:"✗ ";color:var(--bad);font-weight:700}
+.fb{margin-top:12px;padding:10px 14px;border-radius:8px;max-width:42em}
+.fb.ok{background:var(--ok-soft)}
+.fb.bad{background:var(--bad-soft)}
+.fb pre{margin:6px 0 0;font:400 .95rem/1.6 var(--mono);white-space:pre-wrap}
+.quiz-summary{padding:14px 16px;border:1px solid var(--blue);background:var(--blue-soft);border-radius:10px;max-width:42em}
+.quiz-summary .btn{margin-top:10px}
+
+footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;max-width:42em}
+
+/* small screens: contents bar */
+@media (max-width:899px){
+  .shell{display:block}
+  .toc{position:sticky;top:0;z-index:20;height:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);background:var(--bg)}
+  .brand,.progress{display:none}
+  .toc ol{display:flex;overflow-x:auto;gap:2px;scrollbar-width:none}
+  .toc ol::-webkit-scrollbar{display:none}
+  .toc a{white-space:nowrap;padding:6px 10px}
+  .toc .long{display:none}
+  .toc .short{display:inline}
+  main{padding-top:28px}
+  .unit h2{font-size:1.45rem}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到內容</a>
+<div class="shell">
+  <nav class="toc" aria-label="單元目錄">
+    <p class="brand">Python 入門<br>互動教室</p>
+    <ol>
+      <li><a href="#u1"><span class="num">1</span><span class="long">Python 基礎認識</span><span class="short">基礎</span></a></li>
+      <li><a href="#u2"><span class="num">2</span><span class="long">if 條件判斷</span><span class="short">if</span></a></li>
+      <li><a href="#u3"><span class="num">3</span><span class="long">if 互動練習</span><span class="short">if 練習</span></a></li>
+      <li><a href="#u4"><span class="num">4</span><span class="long">for 迴圈</span><span class="short">for</span></a></li>
+      <li><a href="#u5"><span class="num">5</span><span class="long">for 互動練習</span><span class="short">for 練習</span></a></li>
+      <li><a href="#u6"><span class="num">6</span><span class="long">if + for 綜合應用</span><span class="short">綜合</span></a></li>
+      <li><a href="#u7"><span class="num">7</span><span class="long">課堂小測驗</span><span class="short">測驗</span></a></li>
+    </ol>
+    <p class="progress">已體驗 <b id="progress-n">0</b> / 7 個單元</p>
+  </nav>
+
+  <main id="main">
+    <header class="hero">
+      <h1>Python 入門互動教室</h1>
+      <p class="lead">學會兩件事:讓程式做決定(<code>if / else</code>),以及讓程式重複做事(<code>for</code>)。</p>
+      <p>每個範例都能直接修改、執行,也能一行一行慢慢看電腦怎麼想。不需要安裝任何東西。</p>
+      <div class="actions"><a class="btn primary big" href="#u1">從第 1 單元開始</a></div>
+      <div id="hero-demo"></div>
+    </header>
+
+    <!-- 單元 1 -->
+    <section class="unit" id="u1" aria-labelledby="h1">
+      <h2 id="h1"><span class="unit-no">1</span>Python 基礎認識</h2>
+      <p class="sub">變數、print()、基本語法</p>
+      <p>Python 程式會從第一行開始,由上往下一行一行執行。先認識三個最基本的東西:</p>
+      <dl class="terms">
+        <div><dt>變數</dt><dd>替一個值取名字,之後用名字就能取回它。<code>age = 19</code> 的意思是「把 19 放進叫 age 的盒子」。這裡的 <code>=</code> 是「放進去」,不是數學的「等於」。</dd></div>
+        <div><dt>print()</dt><dd>把括號裡的內容顯示在輸出區。有多個內容時用逗號隔開,Python 會自動在中間加一個空白。</dd></div>
+        <div><dt>註解</dt><dd><code>#</code> 後面的文字電腦會忽略,是寫給人看的筆記。</dd></div>
+      </dl>
+      <div id="r1"></div>
+      <p class="muted" style="font-size:.9rem">在程式框裡按 Tab 會縮排 4 格;想離開編輯框時,先按 Esc 再按 Tab。Ctrl + Enter 可以直接執行。</p>
+      <h3>常見的資料型態</h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>型態</th><th>範例</th><th>說明</th></tr></thead>
+        <tbody>
+          <tr><td>整數 int</td><td><code>19</code></td><td>沒有小數點的數字</td></tr>
+          <tr><td>小數 float</td><td><code>3.14</code></td><td>有小數點的數字;<code>7 / 2</code> 的結果是 <code>3.5</code></td></tr>
+          <tr><td>文字 str</td><td><code>"小明"</code></td><td>一定要用引號包起來,沒有引號 Python 會當成變數名稱</td></tr>
+          <tr><td>布林 bool</td><td><code>True</code> / <code>False</code></td><td>只有兩種值,下一單元的 if 就靠它做決定</td></tr>
+        </tbody>
+      </table></div>
+      <h3>試試看</h3>
+      <ul>
+        <li>把 <code>age</code> 改成 20,再按「執行」。</li>
+        <li>把 <code>"小明"</code> 換成你自己的名字。</li>
+        <li>刪掉 <code>"哈囉"</code> 的兩個引號,執行後看看錯誤訊息怎麼提醒你。</li>
+      </ul>
+    </section>
+
+    <!-- 單元 2 -->
+    <section class="unit" id="u2" aria-labelledby="h2t">
+      <h2 id="h2t"><span class="unit-no">2</span>if 條件判斷</h2>
+      <p class="sub">讓程式依照情況,走不同的路</p>
+      <p>生活中常有「如果…就…,否則…」的決定。Python 用 <code>if</code> 檢查一個條件是 <code>True</code> 還是 <code>False</code>,再決定執行哪一區程式。</p>
+      <div class="snippet" data-code="if 條件:
+    條件成立時執行這裡
+else:
+    條件不成立時執行這裡"></div>
+      <ul>
+        <li>條件後面一定要有冒號 <code>:</code>。</li>
+        <li>要執行的內容要縮排,通常是 4 個空白。同一區的縮排要一致。</li>
+        <li>條件是 <code>True</code> 就執行 if 這一區;否則執行 else 這一區,兩區不會同時執行。</li>
+      </ul>
+      <div id="r2"></div>
+      <p>按「逐步執行」,注意黃色的那一行:被跳過的區塊不會亮起來。上方的範例按鈕可以換成不同分數,最後三個是常見的錯誤,執行看看 Python 怎麼提醒你。</p>
+      <h3>比較運算子</h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>符號</th><th>意思</th><th>例子</th><th>結果</th></tr></thead>
+        <tbody>
+          <tr><td><code>==</code></td><td>等於</td><td><code>5 == 5</code></td><td>True</td></tr>
+          <tr><td><code>!=</code></td><td>不等於</td><td><code>5 != 3</code></td><td>True</td></tr>
+          <tr><td><code>&gt;</code></td><td>大於</td><td><code>5 &gt; 8</code></td><td>False</td></tr>
+          <tr><td><code>&lt;</code></td><td>小於</td><td><code>5 &lt; 8</code></td><td>True</td></tr>
+          <tr><td><code>&gt;=</code></td><td>大於或等於</td><td><code>60 &gt;= 60</code></td><td>True</td></tr>
+          <tr><td><code>&lt;=</code></td><td>小於或等於</td><td><code>61 &lt;= 60</code></td><td>False</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warn">
+        <p><b>最容易搞混:<code>=</code> 與 <code>==</code></b></p>
+        <p>一個等號 <code>=</code> 是「把值放進變數」;兩個等號 <code>==</code> 才是「比較是否相等」。寫在 if 後面的條件要用 <code>==</code>。</p>
+      </div>
+      <p>要同時滿足兩個條件用 <code>and</code>,滿足其中一個就好用 <code>or</code>,例如 <code>score &gt;= 0 and score &lt;= 100</code>。條件不只兩種結果時,可以在中間加上 <code>elif</code>(試試上方的「加上 elif 分級」)。</p>
+    </section>
+
+    <!-- 單元 3 -->
+    <section class="unit" id="u3" aria-labelledby="h3t">
+      <h2 id="h3t"><span class="unit-no">3</span>if 互動練習</h2>
+      <p class="sub">輸入分數,觀察及格與不及格的判斷結果</p>
+      <p>改變分數,看看電腦從上到下檢查條件的過程。黃色的程式行是這次真正執行到的行。</p>
+      <div class="lab" id="if-lab">
+        <div class="lab-controls">
+          <label for="if-score">分數 <input type="number" id="if-score" value="75" step="1" inputmode="decimal"></label>
+          <input type="range" id="if-range" min="0" max="100" value="75" aria-label="用滑桿調整分數">
+          <label><input type="checkbox" id="if-elif"> 加入 elif 分級(A、B、C)</label>
+        </div>
+        <div class="lab-grid">
+          <div>
+            <div class="mini-title">程式</div>
+            <div class="lines static" id="if-code"></div>
+          </div>
+          <div>
+            <div class="mini-title">電腦的判斷過程</div>
+            <ol class="chain" id="if-chain"></ol>
+            <div class="result" id="if-result" aria-live="polite"></div>
+          </div>
+        </div>
+        <p class="hint" id="if-hint"></p>
+      </div>
+      <h3>試試看</h3>
+      <ul>
+        <li>把分數調成 60、59:剛好在邊界時結果是什麼?</li>
+        <li>勾選 elif 分級,把分數調成 90、89、80,觀察哪一行被執行。</li>
+        <li>想一想:為什麼 elif 的順序要從高分排到低分?(把 85 分放進去,想像順序反過來會怎樣。)</li>
+      </ul>
+    </section>
+
+    <!-- 單元 4 -->
+    <section class="unit" id="u4" aria-labelledby="h4t">
+      <h2 id="h4t"><span class="unit-no">4</span>for 迴圈</h2>
+      <p class="sub">同一件事要做很多次,交給電腦</p>
+      <p>想印出 1 到 5,不需要寫五次 <code>print</code>。<code>for</code> 會讓一段程式重複執行,每一圈都換一個新的值。</p>
+      <div class="snippet" data-code="for 變數 in range(起點, 終點):
+    每一圈要做的事"></div>
+      <ul>
+        <li><code>range(1, 6)</code> 產生 1、2、3、4、5。<b>起點包含,終點不包含</b>。</li>
+        <li>每一圈,變數(例如 <code>i</code>)會換成下一個值。</li>
+        <li>有縮排的內容才算「每一圈要做的事」,沒縮排的程式只會在迴圈結束後執行一次。</li>
+      </ul>
+      <div id="r4"></div>
+      <h3>range() 的幾種寫法</h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>寫法</th><th>產生的數字</th><th>說明</th></tr></thead>
+        <tbody>
+          <tr><td><code>range(5)</code></td><td>0, 1, 2, 3, 4</td><td>只給一個數字:從 0 開始,共 5 個</td></tr>
+          <tr><td><code>range(1, 6)</code></td><td>1, 2, 3, 4, 5</td><td>指定起點與終點</td></tr>
+          <tr><td><code>range(2, 10, 3)</code></td><td>2, 5, 8</td><td>第三個數字是每次增加多少</td></tr>
+          <tr><td><code>range(5, 0, -1)</code></td><td>5, 4, 3, 2, 1</td><td>用負數就能倒著數</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout">
+        <p><b>為什麼是 0 開始?</b> 程式設計裡常從 0 開始計數,<code>range(5)</code> 的 5 代表「跑 5 圈」,所以數字是 0 到 4。</p>
+      </div>
+    </section>
+
+    <!-- 單元 5 -->
+    <section class="unit" id="u5" aria-labelledby="h5t">
+      <h2 id="h5t"><span class="unit-no">5</span>for 互動練習</h2>
+      <p class="sub">設定重複次數,觀察每次迴圈的輸出</p>
+      <p>調整 range 的三個數字和迴圈本體,看看會跑幾圈、每一圈的 <code>i</code> 是多少。按「播放每一圈」可以慢慢看它一圈一圈跑。</p>
+      <div class="lab" id="for-lab">
+        <div class="lab-controls">
+          <label for="for-start">start <input type="number" id="for-start" value="1" step="1"></label>
+          <label for="for-stop">stop <input type="number" id="for-stop" value="6" step="1"></label>
+          <label for="for-step">step <input type="number" id="for-step" value="1" step="1"></label>
+          <label for="for-body">迴圈本體
+            <select id="for-body">
+              <option value="a">print(i)</option>
+              <option value="b">print(i * i)</option>
+              <option value="c">累加 total</option>
+            </select>
+          </label>
+        </div>
+        <div class="lab-grid">
+          <div>
+            <div class="mini-title">對應的程式</div>
+            <div class="lines static" id="for-code"></div>
+          </div>
+          <div>
+            <div class="mini-title" id="for-summary" aria-live="polite"></div>
+            <div class="rounds" id="for-rounds"></div>
+            <button class="btn primary" id="for-play" type="button">播放每一圈</button>
+          </div>
+        </div>
+        <p class="hint" id="for-hint"></p>
+      </div>
+      <h3>試試看</h3>
+      <ul>
+        <li>把 stop 改成 11,會多跑幾圈?</li>
+        <li>step 改成 2,看看 i 的變化。</li>
+        <li>start 設 10、stop 設 0、step 設 -2,再看看會發生什麼事。</li>
+        <li>把 start 和 stop 設成一樣的數字,迴圈會跑幾圈?</li>
+        <li>把 step 設成 0,看看 Python 會怎麼說。</li>
+      </ul>
+    </section>
+
+    <!-- 單元 6 -->
+    <section class="unit" id="u6" aria-labelledby="h6t">
+      <h2 id="h6t"><span class="unit-no">6</span>if + for 綜合應用</h2>
+      <p class="sub">每一圈都問一個問題</p>
+      <p>把兩個語法合起來:<code>for</code> 負責一圈一圈跑,<code>if</code> 負責在每一圈判斷要不要做事。下面的範例從 1 數到 5,只替偶數印出訊息。</p>
+      <div id="r6"></div>
+      <h3>怎麼讀這段程式</h3>
+      <ul>
+        <li>第 1 行 <code>for</code>:外層迴圈,i 依序是 1 到 5。</li>
+        <li>第 2 行 <code>if</code>:縮排一層,每一圈都會檢查一次。<code>i % 2</code> 是「i 除以 2 的餘數」,偶數的餘數是 0。</li>
+        <li>第 3 行 <code>print</code>:縮排兩層,只有 if 成立的那幾圈才會執行。</li>
+      </ul>
+      <div class="callout">
+        <p><b>縮排就是「誰在誰裡面」。</b>按「逐步執行」,看第 3 行是不是只在某些圈才亮起來。再切換成其他範例,比較 else 和累加的差別。</p>
+      </div>
+    </section>
+
+    <!-- 單元 7 -->
+    <section class="unit" id="u7" aria-labelledby="h7t">
+      <h2 id="h7t"><span class="unit-no">7</span>課堂小測驗</h2>
+      <p class="sub">選擇題、即時答案回饋與程式邏輯練習</p>
+      <p>先做 6 題選擇題,每選一個答案就會立刻看到對錯和解析;再挑戰 3 題自己寫程式。</p>
+      <div id="quiz"></div>
+
+      <h3>程式邏輯練習</h3>
+      <p>在編輯框寫程式,按「檢查答案」,系統會用不同的資料幫你測試。卡住時可以先看提示。</p>
+
+      <div class="chal">
+        <h3>練習 1:及格判斷</h3>
+        <p>用 <code>if / else</code>:分數大於或等於 60 印出「及格」,否則印出「不及格」。第一行 <code>score = 82</code> 請保留。</p>
+        <div id="c1"></div>
+      </div>
+      <div class="chal">
+        <h3>練習 2:只印偶數</h3>
+        <p>目前的程式會印出 1 到 10 的全部數字。請加上 <code>if</code>,只印出偶數。</p>
+        <div id="c2"></div>
+      </div>
+      <div class="chal">
+        <h3>練習 3:累加到 100</h3>
+        <p>用 <code>for</code> 把 1 到 100 全部加起來,最後印出總和。</p>
+        <div id="c3"></div>
+      </div>
+    </section>
+
+    <footer>
+      <p>教室內建的是簡易的 Python 模擬器,支援本課程用到的語法(變數、print、if / elif / else、for … in range)。想寫更完整的 Python,可以接著安裝 Thonny,或使用 VS Code、Google Colab 練習。</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+/* ===== helpers ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ===== 簡易 Python 模擬器 ===== */
+class PyError extends Error{constructor(type,msg,line){super(msg);this.type=type;this.line=line||0;}}
+class F{constructor(v){this.v=v;}}
+const isF=x=>x instanceof F;
+const nv=x=>isF(x)?x.v:(typeof x==='boolean'?(x?1:0):x);
+const tn=x=>x===null?'NoneType':typeof x==='string'?'str':typeof x==='boolean'?'bool':isF(x)?'float':'int';
+function fmtF(x){if(x===Infinity)return 'inf';if(x===-Infinity)return '-inf';if(!isFinite(x))return 'nan';if(Number.isInteger(x)&&Math.abs(x)<1e16)return x.toFixed(1);return String(x);}
+function fmt(v){if(v===null)return 'None';if(typeof v==='boolean')return v?'True':'False';if(isF(v))return fmtF(v.v);return String(v);}
+function fmtRepr(v){return typeof v==='string'?"'"+v+"'":fmt(v);}
+function truthy(v){if(v===null)return false;if(typeof v==='string')return v.length>0;if(typeof v==='boolean')return v;return nv(v)!==0;}
+function fmtErr(e){return `${e.type}${e.line?`(第 ${e.line} 行)`:''}:${e.message}`;}
+
+function stripComment(t){let q=null;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='\\')i++;else if(c===q)q=null;}else if(c==='"'||c==="'")q=c;else if(c==='#')return t.slice(0,i);}return t;}
+
+function tokenize(src,line){
+  const toks=[];let i=0;
+  while(i<src.length){
+    const c=src[i];
+    if(/\s/.test(c)){i++;continue;}
+    if(/[0-9]/.test(c)||(c==='.'&&/[0-9]/.test(src[i+1]||''))){
+      let j=i;while(j<src.length&&/[0-9.]/.test(src[j]))j++;
+      const t=src.slice(i,j);toks.push({t:'num',v:t.includes('.')?new F(parseFloat(t)):parseInt(t,10)});i=j;continue;
+    }
+    if(/[A-Za-z_\u4e00-\u9fff]/.test(c)){
+      let j=i;while(j<src.length&&/[A-Za-z0-9_\u4e00-\u9fff]/.test(src[j]))j++;
+      toks.push({t:'name',v:src.slice(i,j)});i=j;continue;
+    }
+    if(c==='"'||c==="'"){
+      let j=i+1,s='';
+      while(j<src.length&&src[j]!==c){
+        if(src[j]==='\\'&&j+1<src.length){const n=src[j+1];s+=n==='n'?'\n':n==='t'?'\t':n;j+=2;}
+        else{s+=src[j];j++;}
+      }
+      if(j>=src.length)throw new PyError('SyntaxError','字串少了結尾的引號',line);
+      toks.push({t:'str',v:s});i=j+1;continue;
+    }
+    const two=src.slice(i,i+2);
+    if(['==','!=','<=','>=','//','**'].includes(two)){toks.push({t:'op',v:two});i+=2;continue;}
+    if('+-*/%<>(),='.includes(c)){toks.push({t:'op',v:c});i++;continue;}
+    throw new PyError('SyntaxError',`看不懂的符號 ${c}`,line);
+  }
+  return toks;
+}
+
+function parseExpr(toks,line){
+  let p=0;
+  const peek=()=>toks[p],next=()=>toks[p++];
+  const isOp=v=>peek()&&peek().t==='op'&&peek().v===v;
+  const isKw=v=>peek()&&peek().t==='name'&&peek().v===v;
+  function or(){let l=and();while(isKw('or')){next();l={k:'or',l,r:and()};}return l;}
+  function and(){let l=not();while(isKw('and')){next();l={k:'and',l,r:not()};}return l;}
+  function not(){if(isKw('not')){next();return{k:'not',e:not()};}return cmp();}
+  function cmp(){
+    const first=arith();const rest=[];const ops=['==','!=','<=','>=','<','>'];
+    while(peek()&&peek().t==='op'&&ops.includes(peek().v)){const op=next().v;rest.push([op,arith()]);}
+    return rest.length?{k:'cmp',first,rest}:first;
+  }
+  function arith(){let l=term();while(isOp('+')||isOp('-')){const op=next().v;l={k:'bin',op,l,r:term()};}return l;}
+  function term(){let l=unary();while(isOp('*')||isOp('/')||isOp('//')||isOp('%')){const op=next().v;l={k:'bin',op,l,r:unary()};}return l;}
+  function unary(){if(isOp('-')){next();return{k:'neg',e:unary()};}if(isOp('+')){next();return unary();}return pow();}
+  function pow(){const b=atom();if(isOp('**')){next();return{k:'bin',op:'**',l:b,r:unary()};}return b;}
+  function atom(){
+    const t=next();
+    if(!t)throw new PyError('SyntaxError','運算式沒有寫完',line);
+    if(t.t==='num'||t.t==='str')return{k:'lit',v:t.v};
+    if(t.t==='name'){
+      if(t.v==='True')return{k:'lit',v:true};
+      if(t.v==='False')return{k:'lit',v:false};
+      if(isOp('(')){
+        next();const args=[];
+        if(!isOp(')')){args.push(or());while(isOp(',')){next();if(isOp(')'))break;args.push(or());}}
+        if(!isOp(')'))throw new PyError('SyntaxError','括號沒有成對',line);
+        next();return{k:'call',name:t.v,args};
+      }
+      return{k:'var',name:t.v};
+    }
+    if(t.t==='op'&&t.v==='('){const e=or();if(!isOp(')'))throw new PyError('SyntaxError','括號沒有成對',line);next();return e;}
+    throw new PyError('SyntaxError',`這裡不該出現 ${t.v}`,line);
+  }
+  const e=or();
+  if(p<toks.length){
+    if(toks[p].v==='=')throw new PyError('SyntaxError','比較兩個值要用 ==;單獨一個 = 是「把值放進變數」',line);
+    throw new PyError('SyntaxError',`多出了不該有的 ${toks[p].v}`,line);
+  }
+  return e;
+}
+const exprOf=(src,line)=>parseExpr(tokenize(src,line),line);
+
+function parseProgram(code){
+  const lines=[];
+  code.replace(/\r/g,'').split('\n').forEach((raw,k)=>{
+    const s=stripComment(raw);if(!s.trim())return;
+    const ws=s.match(/^[ \t]*/)[0].replace(/\t/g,'    ').length;
+    lines.push({no:k+1,indent:ws,text:s.trim()});
+  });
+  let i=0;
+  function block(indent){
+    const out=[];
+    while(i<lines.length&&lines[i].indent>=indent){
+      if(lines[i].indent>indent)throw new PyError('IndentationError','這一行縮排多了(上一行不是以冒號結尾)',lines[i].no);
+      out.push(stmt());
+    }
+    return out;
+  }
+  function body(parent){
+    const nx=lines[i];
+    if(!nx||nx.indent<=parent.indent)throw new PyError('IndentationError',`第 ${parent.no} 行的冒號後面,需要縮排的內容`,nx?nx.no:parent.no);
+    return block(nx.indent);
+  }
+  function stmt(){
+    const L=lines[i],t=L.text;let m;
+    if(/^(if|elif|else|for|while)\b/.test(t)&&!t.endsWith(':'))throw new PyError('SyntaxError','這一行結尾少了冒號 :',L.no);
+    if((m=t.match(/^if(?=[\s(])\s*(.*):$/))){
+      const branches=[];
+      const first={line:L.no,src:m[1].trim()};first.ast=exprOf(first.src,L.no);i++;first.body=body(L);branches.push(first);
+      let orelse=null;
+      while(i<lines.length&&lines[i].indent===L.indent){
+        const N=lines[i];let mm;
+        if((mm=N.text.match(/^elif(?=[\s(])\s*(.*):$/))){
+          const br={line:N.no,src:mm[1].trim()};br.ast=exprOf(br.src,N.no);i++;br.body=body(N);branches.push(br);continue;
+        }
+        if(/^else\s*:$/.test(N.text)){i++;orelse={line:N.no,body:body(N)};}
+        break;
+      }
+      return{type:'if',branches,orelse,line:L.no};
+    }
+    if(/^(elif|else)\b/.test(t))throw new PyError('SyntaxError',`${t.split(/[\s:]/)[0]} 前面沒有對應的 if(或縮排和 if 不一致)`,L.no);
+    if((m=t.match(/^for\s+([A-Za-z_][A-Za-z0-9_]*)\s+in\s+(range\(.*\))\s*:$/))){
+      const call=exprOf(m[2],L.no);i++;
+      return{type:'for',var:m[1],args:call.args,line:L.no,body:body(L)};
+    }
+    if(/^for\b/.test(t))throw new PyError('SyntaxError','教室目前只支援 for 變數 in range(...): 的寫法',L.no);
+    if(/^while\b/.test(t))throw new PyError('SyntaxError','教室目前不支援 while,請改用 for',L.no);
+    if(t==='pass'){i++;return{type:'pass',line:L.no};}
+    if((m=t.match(/^([A-Za-z_\u4e00-\u9fff][A-Za-z0-9_\u4e00-\u9fff]*)\s*(\*\*|\/\/|\+|-|\*|\/|%)?=(?!=)\s*(.+)$/))){
+      i++;return{type:'assign',name:m[1],op:m[2]||null,expr:exprOf(m[3],L.no),line:L.no};
+    }
+    i++;return{type:'expr',expr:exprOf(t,L.no),line:L.no};
+  }
+  return block(0);
+}
+
+function binop(op,a,b,line){
+  if(typeof a==='string'||typeof b==='string'){
+    if(op==='+'){
+      if(typeof a==='string'&&typeof b==='string')return a+b;
+      const other=typeof a==='string'?b:a;
+      throw new PyError('TypeError',`文字不能直接和 ${tn(other)} 相加(can only concatenate str);可以改用逗號,例如 print("年齡", age)`,line);
+    }
+    if(op==='*'){
+      const s=typeof a==='string'?a:b,n=typeof a==='string'?b:a;
+      if(typeof n==='number')return s.repeat(Math.max(0,n));
+    }
+    throw new PyError('TypeError',`運算 ${op} 不能用在 '${tn(a)}' 和 '${tn(b)}' 之間`,line);
+  }
+  const x=nv(a),y=nv(b),fl=isF(a)||isF(b);
+  const w=r=>fl?new F(r):r;
+  switch(op){
+    case '+':return w(x+y);
+    case '-':return w(x-y);
+    case '*':return w(x*y);
+    case '/':if(y===0)throw new PyError('ZeroDivisionError','不能除以 0',line);return new F(x/y);
+    case '//':if(y===0)throw new PyError('ZeroDivisionError','不能除以 0',line);return w(Math.floor(x/y));
+    case '%':if(y===0)throw new PyError('ZeroDivisionError','不能除以 0',line);return w(((x%y)+y)%y);
+    case '**':{const r=Math.pow(x,y);return(fl||y<0)?new F(r):r;}
+  }
+}
+function cmpv(op,a,b,line){
+  let x,y;
+  if(typeof a==='string'||typeof b==='string'){
+    if(typeof a!==typeof b){
+      if(op==='==')return false;if(op==='!=')return true;
+      throw new PyError('TypeError',`'${op}' 不能用來比較 '${tn(a)}' 和 '${tn(b)}'`,line);
+    }
+    x=a;y=b;
+  }else{x=nv(a);y=nv(b);}
+  switch(op){case '==':return x===y;case '!=':return x!==y;case '<':return x<y;case '>':return x>y;case '<=':return x<=y;case '>=':return x>=y;}
+}
+const BUILTINS={
+  print:(a,env)=>{env.out.push(a.map(fmt).join(' '));return null;},
+  int:(a,env,line)=>{const x=a[0];
+    if(typeof x==='string'){const s=x.trim();if(!/^[+-]?\d+$/.test(s))throw new PyError('ValueError',`"${x}" 不能轉成整數`,line);return parseInt(s,10);}
+    if(isF(x))return Math.trunc(x.v);return nv(x);},
+  float:(a,env,line)=>{const x=a[0];
+    if(typeof x==='string'){const s=x.trim();if(!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s))throw new PyError('ValueError',`"${x}" 不能轉成小數`,line);return new F(parseFloat(s));}
+    return new F(nv(x));},
+  str:a=>fmt(a[0]),
+  len:(a,env,line)=>{if(typeof a[0]!=='string')throw new PyError('TypeError',`${tn(a[0])} 不能用 len()`,line);return a[0].length;},
+  abs:a=>isF(a[0])?new F(Math.abs(a[0].v)):Math.abs(nv(a[0])),
+  round:a=>{const x=nv(a[0]);
+    if(a.length>1){const f=Math.pow(10,nv(a[1]));return new F(Math.round(x*f)/f);}
+    const r=Math.round(x);return(Math.abs(x%1)===0.5&&r%2!==0)?r-1:r;},
+  max:a=>a.reduce((m,x)=>nv(x)>nv(m)?x:m),
+  min:a=>a.reduce((m,x)=>nv(x)<nv(m)?x:m)
+};
+function ev(n,env,ctx){
+  switch(n.k){
+    case 'lit':return n.v;
+    case 'var':
+      if(!(n.name in env.vars))throw new PyError('NameError',`名稱 '${n.name}' 還沒有被建立;如果它是文字,記得加上引號`,ctx.line);
+      return env.vars[n.name];
+    case 'neg':{const v=ev(n.e,env,ctx);if(typeof v==='string')throw new PyError('TypeError','文字不能加負號',ctx.line);return isF(v)?new F(-v.v):-nv(v);}
+    case 'not':return !truthy(ev(n.e,env,ctx));
+    case 'or':{const l=ev(n.l,env,ctx);return truthy(l)?l:ev(n.r,env,ctx);}
+    case 'and':{const l=ev(n.l,env,ctx);return truthy(l)?ev(n.r,env,ctx):l;}
+    case 'bin':return binop(n.op,ev(n.l,env,ctx),ev(n.r,env,ctx),ctx.line);
+    case 'cmp':{
+      let l=ev(n.first,env,ctx);
+      for(const [op,e] of n.rest){const r=ev(e,env,ctx);if(!cmpv(op,l,r,ctx.line))return false;l=r;}
+      return true;
+    }
+    case 'call':{
+      const args=n.args.map(a=>ev(a,env,ctx));
+      if(n.name==='range')throw new PyError('TypeError','range() 要寫在 for 後面,例如 for i in range(5):',ctx.line);
+      if(n.name==='input')throw new PyError('NameError','教室裡暫時不能使用 input()',ctx.line);
+      const fn=BUILTINS[n.name];
+      if(!fn)throw new PyError('NameError',`名稱 '${n.name}' 還沒有被建立(教室沒有這個函式)`,ctx.line);
+      if(n.name!=='print'&&!args.length)throw new PyError('TypeError',`${n.name}() 至少需要一個參數`,ctx.line);
+      return fn(args,env,ctx.line);
+    }
+  }
+}
+function PyRun(code){
+  const env={vars:{},out:[]},trace=[];let steps=0,prog;
+  try{prog=parseProgram(code);}
+  catch(e){if(e instanceof PyError)return{trace:[],out:[],vars:{},error:e};throw e;}
+  const rec=(line,note,extra)=>{
+    if(++steps>3000)throw new PyError('RuntimeError','程式執行的步數太多,可能是無限迴圈或範圍太大',line);
+    trace.push(Object.assign({line,note,vars:{...env.vars},out:env.out.slice()},extra||{}));
+  };
+  const execBlock=b=>b.forEach(exec);
+  function exec(s){
+    switch(s.type){
+      case 'pass':rec(s.line,'pass:什麼都不做');break;
+      case 'assign':{
+        let v=ev(s.expr,env,{line:s.line});
+        if(s.op){
+          if(!(s.name in env.vars))throw new PyError('NameError',`變數 ${s.name} 還沒有值,不能直接用 ${s.op}=`,s.line);
+          v=binop(s.op,env.vars[s.name],v,s.line);
+        }
+        env.vars[s.name]=v;rec(s.line,`變數 ${s.name} 現在是 ${fmtRepr(v)}`);break;
+      }
+      case 'expr':{
+        const before=env.out.length;ev(s.expr,env,{line:s.line});
+        const added=env.out.slice(before);
+        rec(s.line,added.length?`輸出:${added.join(' / ')}`:'執行這一行');break;
+      }
+      case 'if':{
+        for(const b of s.branches){
+          const t=truthy(ev(b.ast,env,{line:b.line}));
+          rec(b.line,`判斷 ${b.src} → ${t?'True,條件成立,進入這一區':'False,條件不成立,跳過這一區'}`);
+          if(t){execBlock(b.body);return;}
+        }
+        if(s.orelse){rec(s.orelse.line,'前面的條件都不成立,所以執行 else 這一區');execBlock(s.orelse.body);}
+        break;
+      }
+      case 'for':{
+        const a=s.args.map(x=>ev(x,env,{line:s.line}));
+        if(a.length<1||a.length>3)throw new PyError('TypeError','range() 需要 1 到 3 個數字',s.line);
+        a.forEach(x=>{if(typeof x!=='number')throw new PyError('TypeError',`range() 只能使用整數(不能是 ${tn(x)})`,s.line);});
+        let start=0,stop,step=1;
+        if(a.length===1)stop=a[0];else{start=a[0];stop=a[1];if(a.length===3)step=a[2];}
+        if(step===0)throw new PyError('ValueError','range() 的第 3 個數字(step)不能是 0',s.line);
+        const n=Math.max(0,Math.ceil((stop-start)/step));
+        if(n===0){rec(s.line,'range 的範圍是空的,迴圈本體一次都不會執行');break;}
+        for(let k=0;k<n;k++){
+          const v=start+k*step;env.vars[s.var]=v;
+          rec(s.line,`第 ${k+1} 圈:${s.var} = ${v}`,{kind:'for',value:v,round:k+1});
+          execBlock(s.body);
+        }
+        break;
+      }
+    }
+  }
+  let error=null;
+  try{execBlock(prog);}catch(e){if(e instanceof PyError)error=e;else throw e;}
+  return{trace,out:env.out,vars:env.vars,error};
+}
+
+/* ===== 語法上色與程式行顯示 ===== */
+function hl(s){
+  const re=/(#.*$)|("[^"]*"|'[^']*')|\b(if|elif|else|for|in|and|or|not|True|False|while|pass)\b|\b(print|range|int|float|str|len|abs|round|min|max)\b(?=\()|\b(\d+(?:\.\d+)?)\b/g;
+  let out='',last=0,m;
+  while((m=re.exec(s))){
+    out+=esc(s.slice(last,m.index));
+    const cls=m[1]?'c':m[2]?'s':m[3]?'k':m[4]?'f':'n';
+    out+=`<span class="t-${cls}">${esc(m[0])}</span>`;last=m.index+m[0].length;
+  }
+  return out+esc(s.slice(last));
+}
+function linesHTML(code,o={}){
+  return code.split('\n').map((ln,i)=>{
+    const n=i+1;let cls='line';
+    if(o.cur===n)cls+=' cur'+(o.err?' err':'');
+    if(o.hit)cls+=o.hit.has(n)?' hit':' dim';
+    return `<div class="${cls}"><span class="no">${n}</span><span class="src">${hl(ln)||' '}</span></div>`;
+  }).join('');
+}
+$$('.snippet').forEach(el=>{el.innerHTML=linesHTML(el.dataset.code);});
+
+/* ===== 進度 ===== */
+const done=new Set();
+function markDone(id){
+  if(done.has(id))return;
+  done.add(id);
+  const a=$(`.toc a[href="#${id}"]`);if(a)a.classList.add('done');
+  $('#progress-n').textContent=done.size;
+}
+(function(){
+  const links=$$('.toc a'),ol=$('.toc ol');
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting)return;
+      links.forEach(a=>a.classList.toggle('current',a.getAttribute('href')==='#'+e.target.id));
+      if(matchMedia('(max-width:899px)').matches){
+        const a=$('.toc a.current');if(a)ol.scrollTo({left:a.offsetLeft-24,behavior:reduceMotion?'auto':'smooth'});
+      }
+    });
+  },{rootMargin:'-25% 0px -65% 0px'});
+  $$('.unit').forEach(s=>io.observe(s));
+})();
+
+/* ===== 可執行的程式框 ===== */
+function mountRunner(root,o){
+  const demo=!!o.demo;
+  root.classList.add('runner');
+  root.innerHTML=`
+    <div class="runner-bar">
+      <span class="runner-title">${esc(o.title||'範例程式')}</span>
+      ${demo?'':`<span class="runner-actions">
+        <button class="btn primary" type="button" data-a="run">執行</button>
+        <button class="btn" type="button" data-a="step">逐步執行</button>
+        <button class="btn ghost" type="button" data-a="reset">還原</button>
+      </span>`}
+    </div>
+    ${o.variants?`<div class="variants" role="group" aria-label="範例變化">${o.variants.map((v,i)=>`<button class="chip${v.bad?' bad':''}" type="button" data-v="${i}" aria-pressed="${i===0}">${esc(v.label)}</button>`).join('')}</div>`:''}
+    <div class="codebox">
+      <pre class="gutter" aria-hidden="true"></pre>
+      <textarea class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python 程式碼,可以直接編輯"></textarea>
+      <div class="lines" hidden></div>
+    </div>
+    <div class="stepinfo" hidden>
+      <div class="stepnav">
+        <button class="btn" type="button" data-a="prev">上一步</button>
+        <button class="btn primary" type="button" data-a="next">下一步</button>
+        <span class="stepcount"></span>
+        <button class="btn ghost" type="button" data-a="${demo?'replay':'edit'}">${demo?'重播':'回到編輯'}</button>
+      </div>
+      <p class="note" aria-live="polite"></p>
+      <div class="vars" aria-label="目前的變數"></div>
+    </div>
+    <div class="out"><div class="out-head">輸出</div><pre class="out-body" aria-live="polite"></pre></div>`;
+  const q=s=>root.querySelector(s);
+  const ta=q('.editor'),gut=q('.gutter'),lines=q('.lines'),box=q('.codebox'),info=q('.stepinfo'),
+        note=q('.note'),vars=q('.vars'),cnt=q('.stepcount'),outb=q('.out-body'),
+        prevB=q('[data-a="prev"]'),nextB=q('[data-a="next"]');
+  let tr=null,idx=0,timer=null;
+  const placeholder='<span class="muted">按下「執行」,結果會顯示在這裡</span>';
+
+  function fit(){
+    const n=ta.value.split('\n').length;
+    gut.textContent=Array.from({length:n},(_,i)=>i+1).join('\n');
+    ta.rows=n;ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';
+  }
+  function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
+  function showOut(text,error){
+    let html=text?esc(text):'';
+    if(error)html+=(html?'\n':'')+`<span class="err">${esc(fmtErr(error))}</span>`;
+    outb.innerHTML=html||'<span class="muted">(沒有任何輸出)</span>';
+  }
+  function exitStep(){
+    stopTimer();tr=null;
+    box.classList.remove('stepping');ta.hidden=false;lines.hidden=true;info.hidden=true;
+    fit();
+  }
+  function loadCode(c){
+    exitStep();ta.value=c;fit();outb.innerHTML=placeholder;
+  }
+  function doRun(){
+    exitStep();
+    const r=PyRun(ta.value);
+    showOut(r.out.join('\n'),r.error);
+    if(o.unit)markDone(o.unit);
+  }
+  function render(){
+    const s=tr[idx],prev=idx>0?tr[idx-1].vars:{};
+    lines.innerHTML=linesHTML(ta.value,{cur:s.line,err:s.error});
+    note.textContent=s.note;
+    cnt.textContent=`第 ${idx+1} / ${tr.length} 步`;
+    const names=Object.keys(s.vars);
+    vars.innerHTML=names.length?names.map(n=>{
+      const chg=!(n in prev)||fmtRepr(prev[n])!==fmtRepr(s.vars[n]);
+      return `<span class="var${chg?' chg':''}"><b>${esc(n)}</b> = ${esc(fmtRepr(s.vars[n]))}</span>`;
+    }).join(''):'<span class="muted">目前還沒有任何變數</span>';
+    showOut(s.out.join('\n'),s.error?s.errObj:null);
+    prevB.disabled=idx===0;nextB.disabled=idx===tr.length-1;
+  }
+  function play(){
+    stopTimer();if(reduceMotion)return;
+    timer=setInterval(()=>{if(idx<tr.length-1){idx++;render();}else stopTimer();},1200);
+  }
+  function enterStep(auto){
+    const r=PyRun(ta.value);
+    if(!r.trace.length){showOut('',r.error);return;}
+    tr=r.trace.slice();
+    if(r.error)tr.push({line:r.error.line,note:'發生錯誤:'+fmtErr(r.error),vars:{...r.vars},out:r.out.slice(),error:true,errObj:r.error});
+    idx=0;
+    box.classList.add('stepping');ta.hidden=true;lines.hidden=false;info.hidden=false;
+    render();
+    if(o.unit)markDone(o.unit);
+    if(auto)play();
+  }
+
+  ta.value=o.code;fit();
+  outb.innerHTML=placeholder;
+  ta.addEventListener('input',()=>{fit();$$('.chip',root).forEach(c=>c.setAttribute('aria-pressed','false'));});
+  let trap=true;
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){trap=false;return;}
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();doRun();return;}
+    if(e.key==='Tab'&&trap&&!e.shiftKey){
+      e.preventDefault();ta.setRangeText('    ',ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));
+    }
+  });
+  ta.addEventListener('blur',()=>{trap=true;});
+
+  let check=null;
+  if(o.challenge){
+    const c=o.challenge;
+    const wrap=document.createElement('div');
+    wrap.innerHTML=`<div class="chal-actions"><button class="btn primary" type="button" data-a="check">檢查答案</button><button class="btn" type="button" data-a="hint">提示</button><button class="btn ghost" type="button" data-a="solution">看參考答案</button></div><div class="chal-fb" aria-live="polite" hidden></div><div class="chal-extra" hidden></div>`;
+    root.appendChild(wrap);
+    const fb=wrap.querySelector('.chal-fb'),extra=wrap.querySelector('.chal-extra');
+    let showing='';
+    check=()=>{
+      const r=c.check(ta.value);
+      fb.hidden=false;fb.className='chal-fb '+(r.ok?'ok':'bad');
+      fb.innerHTML=(r.ok?'<b>通過!</b> ':'<b>還沒通過。</b> ')+esc(r.msg);
+      if(r.ok&&o.unit)markDone(o.unit);
+    };
+    wrap.addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      const a=b.dataset.a;
+      if(a==='check')check();
+      if(a==='hint'||a==='solution'){
+        if(showing===a){extra.hidden=true;showing='';return;}
+        showing=a;extra.hidden=false;
+        extra.innerHTML=a==='hint'?`<div class="callout"><p><b>提示:</b>${esc(c.hint)}</p></div>`:`<div class="mini-title">參考答案(先自己試試看,再打開比對)</div><div class="lines static">${linesHTML(c.solution)}</div>`;
+      }
+    });
+  }
+
+  root.addEventListener('click',e=>{
+    const chip=e.target.closest('.chip');
+    if(chip){
+      const v=o.variants[+chip.dataset.v];
+      loadCode(v.code);
+      $$('.chip',root).forEach(c=>c.setAttribute('aria-pressed',String(c===chip)));
+      return;
+    }
+    const b=e.target.closest('button[data-a]');if(!b)return;
+    const a=b.dataset.a;
+    if(a==='run')doRun();
+    else if(a==='step'){exitStep();enterStep(false);}
+    else if(a==='reset'){loadCode(o.code);$$('.chip',root).forEach((c,i)=>c.setAttribute('aria-pressed',String(i===0)));}
+    else if(a==='prev'){stopTimer();if(idx>0){idx--;render();}}
+    else if(a==='next'){stopTimer();if(idx<tr.length-1){idx++;render();}}
+    else if(a==='edit')exitStep();
+    else if(a==='replay'){idx=0;render();play();}
+  });
+
+  if(demo){enterStep(false);if(o.autoplay&&!reduceMotion)setTimeout(play,900);}
+  return{loadCode};
+}
+
+/* ===== 範例程式 ===== */
+const CODE={
+  hero:`score = 75
+if score >= 60:
+    print("及格")
+else:
+    print("不及格")`,
+  u1:`name = "小明"
+age = 19
+print("哈囉", name)
+print(name, "明年", age + 1, "歲")`,
+  u2:`score = 75
+if score >= 60:
+    print("及格")
+else:
+    print("不及格")`,
+  u4:`for i in range(1, 6):
+    print(i)`,
+  u6:`for i in range(1, 6):
+    if i % 2 == 0:
+        print(i, "是偶數")`
+};
+
+mountRunner($('#hero-demo'),{title:'看電腦怎麼一行一行執行',code:CODE.hero,demo:true,autoplay:true});
+mountRunner($('#r1'),{title:'範例:變數與 print()',code:CODE.u1,unit:'u1'});
+mountRunner($('#r2'),{title:'範例:及格判斷',code:CODE.u2,unit:'u2',variants:[
+  {label:'75 分(原版)',code:CODE.u2},
+  {label:'剛好 60 分',code:CODE.u2.replace('75','60')},
+  {label:'59 分',code:CODE.u2.replace('75','59')},
+  {label:'加上 elif 分級',code:`score = 85
+if score >= 90:
+    print("A 等")
+elif score >= 80:
+    print("B 等")
+elif score >= 60:
+    print("C 等")
+else:
+    print("不及格")`},
+  {label:'錯誤:少冒號',bad:true,code:`score = 75
+if score >= 60
+    print("及格")
+else:
+    print("不及格")`},
+  {label:'錯誤:用了 =',bad:true,code:`score = 75
+if score = 60:
+    print("剛好 60 分")`},
+  {label:'錯誤:沒縮排',bad:true,code:`score = 75
+if score >= 60:
+print("及格")`}
+]});
+mountRunner($('#r4'),{title:'範例:印出 1 到 5',code:CODE.u4,unit:'u4',variants:[
+  {label:'range(1, 6)(原版)',code:CODE.u4},
+  {label:'range(5)',code:`for i in range(5):
+    print(i)`},
+  {label:'range(2, 10, 3)',code:`for i in range(2, 10, 3):
+    print(i)`},
+  {label:'range(5, 0, -1)',code:`for i in range(5, 0, -1):
+    print(i)`},
+  {label:'算平方',code:`for i in range(1, 6):
+    print(i, "的平方是", i * i)`}
+]});
+mountRunner($('#r6'),{title:'範例:for 裡面放 if',code:CODE.u6,unit:'u6',variants:[
+  {label:'只印偶數(原版)',code:CODE.u6},
+  {label:'加上 else',code:`for i in range(1, 6):
+    if i % 2 == 0:
+        print(i, "是偶數")
+    else:
+        print(i, "是奇數")`},
+  {label:'偶數總和',code:`total = 0
+for i in range(1, 11):
+    if i % 2 == 0:
+        total = total + i
+print("偶數總和", total)`}
+]});
+
+/* ===== 單元 3:if 互動 ===== */
+(function(){
+  const num=$('#if-score'),rng=$('#if-range'),chk=$('#if-elif'),codeEl=$('#if-code'),chain=$('#if-chain'),res=$('#if-result'),hint=$('#if-hint');
+  function update(user){
+    if(user)markDone('u3');
+    const sc=parseFloat(num.value);
+    if(!isFinite(sc)){codeEl.innerHTML='';chain.innerHTML='';res.textContent='';hint.textContent='請輸入一個數字,例如 75。';return;}
+    const grades=chk.checked?[[90,'A 等'],[80,'B 等'],[60,'C 等']]:[[60,'及格']];
+    const lines=[`score = ${sc}`];
+    grades.forEach(([n,t],i)=>{lines.push(`${i?'elif':'if'} score >= ${n}:`);lines.push(`    print("${t}")`);});
+    lines.push('else:');lines.push('    print("不及格")');
+    const code=lines.join('\n');
+    const r=PyRun(code);
+    codeEl.innerHTML=linesHTML(code,{hit:new Set(r.trace.map(s=>s.line))});
+    let taken=grades.findIndex(([n])=>sc>=n);
+    const rows=grades.map(([n,t],i)=>{
+      const cond=`<code>score &gt;= ${n}</code>`;
+      if(i<taken||taken===-1)return `<li class="no">${cond} → 不成立(${esc(String(sc))} 沒有達到 ${n})</li>`;
+      if(i===taken)return `<li class="taken">${cond} → 成立,執行 <code>print("${esc(t)}")</code></li>`;
+      return `<li class="skip">${cond} → 已經找到答案,不再檢查</li>`;
+    });
+    rows.push(taken===-1?`<li class="taken"><code>else</code> → 前面都不成立,執行 <code>print("不及格")</code></li>`:`<li class="skip"><code>else</code> → 不會執行</li>`);
+    chain.innerHTML=rows.join('');
+    res.innerHTML=`輸出:<span>${esc(r.out.join(' '))}</span>`;
+    const edges=grades.map(g=>g[0]);
+    if(edges.includes(sc))hint.textContent=`剛好是 ${sc} 分:條件寫的是 >=(大於或等於),所以 ${sc} 分算進這一級。如果寫成 >,結果就會不同。`;
+    else if(sc<0||sc>100)hint.textContent='分數通常在 0 到 100 之間,但程式只會照條件判斷,不會自己發現分數不合理。';
+    else hint.textContent='';
+  }
+  num.addEventListener('input',()=>{const v=parseFloat(num.value);if(isFinite(v))rng.value=Math.min(100,Math.max(0,v));update(true);});
+  rng.addEventListener('input',()=>{num.value=rng.value;update(true);});
+  chk.addEventListener('change',()=>update(true));
+  update(false);
+})();
+
+/* ===== 單元 5:for 互動 ===== */
+(function(){
+  const el={start:$('#for-start'),stop:$('#for-stop'),step:$('#for-step'),body:$('#for-body')};
+  const codeEl=$('#for-code'),roundsEl=$('#for-rounds'),sum=$('#for-summary'),hint=$('#for-hint'),playB=$('#for-play');
+  let rounds=[],shown=0,timer=null;
+  const bodies={a:{pre:[],code:['    print(i)']},b:{pre:[],code:['    print(i * i)']},c:{pre:['total = 0'],code:['    total = total + i','    print("total =", total)']}};
+  const isInt=e=>e.value.trim()!==''&&Number.isInteger(Number(e.value));
+  function stop(){if(timer){clearInterval(timer);timer=null;}}
+  function draw(fresh){
+    const MAX=30,list=rounds.slice(0,Math.min(shown,MAX));
+    roundsEl.innerHTML=list.map((r,idx)=>`<div class="round${fresh&&idx===list.length-1?' fresh':''}"><div class="k">第 ${r.k} 圈</div><div class="i">i = ${r.i}</div><div class="o">${esc(r.outs.join(' / '))||'(無輸出)'}</div></div>`).join('')+(rounds.length>MAX&&shown>=MAX?`<p class="muted" style="margin:0;align-self:center">只顯示前 ${MAX} 圈,共 ${rounds.length} 圈</p>`:'');
+  }
+  function update(user){
+    if(user)markDone('u5');
+    stop();
+    if(!['start','stop','step'].every(k=>isInt(el[k]))){
+      codeEl.innerHTML='';rounds=[];shown=0;roundsEl.innerHTML='';sum.textContent='';hint.textContent='start、stop、step 都要填整數。';return;
+    }
+    const a=+el.start.value,b=+el.stop.value,c=+el.step.value;
+    const body=bodies[el.body.value];
+    const rng=c===1?`range(${a}, ${b})`:`range(${a}, ${b}, ${c})`;
+    const code=[...body.pre,`for i in ${rng}:`,...body.code].join('\n');
+    codeEl.innerHTML=linesHTML(code);
+    if(c===0){
+      rounds=[];shown=0;roundsEl.innerHTML=`<span class="err">${esc(fmtErr(PyRun(code).error))}</span>`;
+      sum.textContent='無法執行';hint.textContent='step 是每一圈增加的數字,設成 0 的話永遠到不了終點,所以 Python 直接報錯。';return;
+    }
+    const n=Math.max(0,Math.ceil((b-a)/c));
+    if(n>500){
+      rounds=[];shown=0;roundsEl.innerHTML='';
+      sum.textContent=`這個範圍會跑 ${n} 圈`;hint.textContent='教室一次最多示範 500 圈,請縮小範圍。';return;
+    }
+    const r=PyRun(code);
+    rounds=[];let cur=null,prevLen=0;
+    for(const s of r.trace){
+      if(s.kind==='for'){cur={k:s.round,i:s.value,outs:[]};rounds.push(cur);}
+      if(cur){cur.outs.push(...s.out.slice(prevLen));}
+      prevLen=s.out.length;
+    }
+    shown=rounds.length;
+    sum.textContent=n===0?'迴圈會跑 0 圈:範圍是空的,本體一次都不會執行':`迴圈會跑 ${n} 圈`;
+    draw(false);
+    const seq=[];for(let k=0;k<Math.min(n,12);k++)seq.push(a+k*c);
+    hint.textContent=n===0?`range(${a}, ${b}${c===1?'':', '+c}) 裡沒有任何數字。${c>0?'起點已經不小於終點了。':'step 是負數時,起點要比終點大才有數字。'}`:`i 依序會是:${seq.join(', ')}${n>12?' …':''}。${b} 本身不會出現(終點不包含)。`;
+  }
+  Object.values(el).forEach(e=>e.addEventListener('input',()=>update(true)));
+  el.body.addEventListener('change',()=>update(true));
+  playB.addEventListener('click',()=>{
+    markDone('u5');
+    if(!rounds.length)return;
+    stop();
+    if(reduceMotion){shown=rounds.length;draw(false);return;}
+    shown=0;draw(false);
+    timer=setInterval(()=>{
+      if(shown<Math.min(rounds.length,30)){shown++;draw(true);}
+      else{shown=rounds.length;draw(false);stop();}
+    },550);
+  });
+  update(false);
+})();
+
+/* ===== 單元 7:選擇題 ===== */
+const QUIZ=[
+  {q:'這段程式會印出什麼?',code:`x = 7
+if x > 10:
+    print("A")
+else:
+    print("B")`,opts:['A','B','A 和 B 都會印','會出現錯誤'],ans:1,why:'x 是 7,7 > 10 是 False,所以跳過 if 那一區,執行 else 印出 B。'},
+  {q:'假設 x 已經有值,哪一行的 if 寫法是正確的?',opts:['if x = 5:','if x == 5:','if x == 5','if x === 5:'],ans:1,why:'比較是否相等要用兩個等號 ==,而且行尾要有冒號。單一個 = 是指定變數的值,=== 是別的語言的寫法,Python 沒有。'},
+  {q:'這段程式會印出哪些數字?',code:`for i in range(3):
+    print(i)`,opts:['1、2、3','0、1、2','0、1、2、3','1、2'],ans:1,why:'range(3) 從 0 開始,共 3 個數字:0、1、2。終點 3 不包含。'},
+  {q:'這段程式會印出哪些數字?',code:`for i in range(2, 10, 3):
+    print(i)`,opts:['2、5、8','2、5、8、11','3、6、9','2 到 9 的每個數字'],ans:0,why:'從 2 開始,每次加 3:2、5、8。下一個是 11,已經超過終點 10,所以停止。'},
+  {q:'這段程式會印出哪些數字?',code:`for i in range(1, 8):
+    if i % 3 == 0:
+        print(i)`,opts:['3、6','3、6、9','0、3、6','1、4、7'],ans:0,why:'i 從 1 到 7。i % 3 == 0 代表 i 能被 3 整除,符合的只有 3 和 6。'},
+  {q:'想讓「完成」只在 3 次「加油」之後,印出一次。要選哪個程式?',code:`# 甲
+for i in range(3):
+    print("加油")
+print("完成")
+
+# 乙
+for i in range(3):
+    print("加油")
+    print("完成")`,opts:['甲','乙','兩個都可以','兩個都不行'],ans:0,why:'縮排決定程式屬於哪一區。甲的 print("完成") 沒有縮排,在迴圈結束後只執行一次;乙的 print("完成") 縮排在迴圈裡面,每一圈都會印。',run:false}
+];
+(function(){
+  const root=$('#quiz');
+  function build(){
+    let answered=0,correct=0;
+    root.innerHTML=`<div class="quiz-head" aria-live="polite">已作答 <b id="q-done">0</b> / ${QUIZ.length} 題,答對 <b id="q-ok">0</b> 題</div>`
+      +QUIZ.map((x,qi)=>`<fieldset class="q" data-qi="${qi}"><legend>第 ${qi+1} 題:${esc(x.q)}</legend>${x.code?`<div class="lines static">${linesHTML(x.code)}</div>`:''}<div class="opts">${x.opts.map((t,oi)=>`<button type="button" class="opt" data-oi="${oi}">${esc(t)}</button>`).join('')}</div><div class="fb" hidden aria-live="polite"></div></fieldset>`).join('')
+      +`<div class="quiz-summary" hidden aria-live="polite"></div>`;
+    root.onclick=e=>{
+      const b=e.target.closest('.opt');if(!b)return;
+      const f=b.closest('.q'),x=QUIZ[+f.dataset.qi],oi=+b.dataset.oi;
+      const ok=oi===x.ans;
+      $$('.opt',f).forEach(o=>{o.disabled=true;});
+      b.classList.add(ok?'right':'wrong');
+      if(!ok)$$('.opt',f)[x.ans].classList.add('right');
+      let html=ok?`<b>答對了!</b>${esc(x.why)}`:`<b>再想想。</b>正確答案是「${esc(x.opts[x.ans])}」。${esc(x.why)}`;
+      if(x.code&&x.run!==false){const r=PyRun(x.code);html+=`<div>實際執行的結果:<pre>${esc(r.out.join('\n'))}</pre></div>`;}
+      const fb=$('.fb',f);fb.hidden=false;fb.className='fb '+(ok?'ok':'bad');fb.innerHTML=html;
+      answered++;if(ok)correct++;
+      $('#q-done').textContent=answered;$('#q-ok').textContent=correct;
+      if(answered===QUIZ.length){
+        const s=$('.quiz-summary');s.hidden=false;
+        const msg=correct===QUIZ.length?'全部答對!接著挑戰下面的程式邏輯練習。':correct>=4?'掌握得不錯。回頭看看答錯那題的解析,再往下做練習。':'建議回到第 2、4、6 單元,用「逐步執行」再看一次,然後重做一次測驗。';
+        s.innerHTML=`<b>答對 ${correct} / ${QUIZ.length} 題。</b>${msg}<br><button class="btn" type="button" id="q-redo">重做選擇題</button>`;
+        $('#q-redo').onclick=build;
+        markDone('u7');
+      }
+    };
+  }
+  build();
+})();
+
+/* ===== 單元 7:程式邏輯練習 ===== */
+const shortList=a=>{const t=a.join('、');return t.length>60?t.slice(0,60)+'…':t;};
+mountRunner($('#c1'),{title:'練習 1',unit:'u7',code:`score = 82
+# 請在下面用 if / else 完成判斷`,challenge:{
+  hint:'if 後面接條件 score >= 60 和冒號,下一行縮排 4 格寫 print("及格");再用 else: 處理不及格的情況。',
+  solution:`score = 82
+if score >= 60:
+    print("及格")
+else:
+    print("不及格")`,
+  check(code){
+    if(!/\bif\b/.test(code)||!/\belse\b/.test(code))return{ok:false,msg:'這題需要用到 if 和 else。'};
+    if(!/^\s*score\s*=.*$/m.test(code))return{ok:false,msg:'請保留第一行 score = 82。'};
+    for(const [s,exp] of [[82,'及格'],[60,'及格'],[59,'不及格'],[0,'不及格']]){
+      const r=PyRun(code.replace(/^(\s*)score\s*=.*$/m,`$1score = ${s}`));
+      if(r.error)return{ok:false,msg:fmtErr(r.error)};
+      const got=r.out.join('\n');
+      if(got!==exp)return{ok:false,msg:`當 score = ${s} 時,應該印出「${exp}」,你的程式印出「${got||'沒有任何輸出'}」。${s===60?'提醒:剛好 60 分也算及格。':''}`};
+    }
+    return{ok:true,msg:'分數 82、60、59、0 四組測試都正確,連邊界的 60 分也沒問題。'};
+  }}});
+mountRunner($('#c2'),{title:'練習 2',unit:'u7',code:`for i in range(1, 11):
+    print(i)`,challenge:{
+  hint:'在 print 外面加上 if i % 2 == 0:,記得 print 要再多縮排一層(共 8 個空白)。',
+  solution:`for i in range(1, 11):
+    if i % 2 == 0:
+        print(i)`,
+  check(code){
+    if(!/\bfor\b/.test(code)||!/\bif\b/.test(code))return{ok:false,msg:'這題要用 for 跑 1 到 10,並用 if 挑出偶數。'};
+    const r=PyRun(code);
+    if(r.error)return{ok:false,msg:fmtErr(r.error)};
+    const exp=['2','4','6','8','10'];
+    if(r.out.join(',')!==exp.join(','))return{ok:false,msg:`應該印出 2、4、6、8、10(每個一行),你的程式印出:${shortList(r.out)||'沒有任何輸出'}。`};
+    return{ok:true,msg:'印出 2、4、6、8、10,而且用的是 for 加 if。'};
+  }}});
+mountRunner($('#c3'),{title:'練習 3',unit:'u7',code:`total = 0
+for i in range(1, 101):
+    pass  # 把 i 加進 total
+print(total)`,challenge:{
+  hint:'把 pass 換成 total = total + i,讓每一圈都把 i 加進去。最後的 print(total) 沒有縮排,所以只會在迴圈結束後執行一次。',
+  solution:`total = 0
+for i in range(1, 101):
+    total = total + i
+print(total)`,
+  check(code){
+    if(!/\bfor\b/.test(code))return{ok:false,msg:'這題要用 for 來累加。'};
+    const r=PyRun(code);
+    if(r.error)return{ok:false,msg:fmtErr(r.error)};
+    if(r.out.join('\n')!=='5050')return{ok:false,msg:`1 加到 100 應該是 5050,你的程式印出:${shortList(r.out)||'沒有任何輸出'}。`};
+    return{ok:true,msg:'1 + 2 + … + 100 = 5050,答對了。'};
+  }}});
+</script>
+</body>
+</html>
