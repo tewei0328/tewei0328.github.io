@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JS 互動教學極簡範例</title>
+  <style>
+    /* 1. CSS：負責外觀與視覺狀態 */
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 480px;
+      margin: 60px auto;
+      padding: 0 16px;
+      text-align: center;
+    }
+    .card {
+      padding: 24px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+    }
+    .highlight {
+      background-color: #fef9c3;
+      border-color: #eab308;
+    }
+    button {
+      padding: 8px 16px;
+      margin: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- 2. HTML：負責網頁結構與元素 ID -->
+  <div id="box" class="card">
+    <h2>計數器：<span id="count">0</span></h2>
+    <p id="status">目前狀態：尚未點擊</p>
+    <button id="addBtn">+1</button>
+    <button id="resetBtn">重設</button>
+    <button id="themeBtn">切換高亮</button>
+  </div>
+
+  <script>
+    // 3. JavaScript：抓取元素、維護資料狀態、綁定事件
+    let count = 0;
+    const box = document.getElementById("box");
+    const countEl = document.getElementById("count");
+    const statusEl = document.getElementById("status");
+
+    function render() {
+      countEl.textContent = count;
+      statusEl.textContent = `目前狀態：已點擊 ${count} 次`;
+    }
+
+    document.getElementById("addBtn").addEventListener("click", () => {
+      count += 1;
+      render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      count = 0;
+      statusEl.textContent = "目前狀態：已重設";
+      countEl.textContent = count;
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      box.classList.toggle("highlight");
+    });
+  </script>
+</body>
+</html>
