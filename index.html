@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>學習網頁入口</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#EEF2F8; --surface:#FFFFFF; --ink:#101B33; --muted:#56627D; --line:#D5DDEB;
+  --blue:#2448D8; --on-blue:#FFFFFF; --blue-soft:#E3E9FC;
+  --serif:"Noto Serif TC","Songti TC","Source Han Serif TC","PMingLiU",serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,"Noto Sans Mono CJK TC",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0C1220;--surface:#141D33;--ink:#E5EBF9;--muted:#9AA7C4;--line:#26324F;--blue:#8CA7FF;--on-blue:#0C1220;--blue-soft:#1D2A52}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none !important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.8 var(--sans);-webkit-text-size-adjust:100%}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(28px,6vw,64px) clamp(18px,4vw,40px) 80px}
+h1{font:900 clamp(2rem,6vw,3.1rem)/1.25 var(--serif);letter-spacing:.03em;margin:0 0 10px}
+.lead{margin:0 0 6px;font-size:1.1rem}
+.handle{color:var(--muted);font:400 .9rem/1.6 var(--mono)}
+.tools{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:28px 0 8px}
+.search{flex:1 1 260px;font:inherit;min-height:46px;padding:6px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.search::placeholder{color:var(--muted)}
+.count{color:var(--muted);font-size:.92rem}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.jump a{display:inline-block;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none;font-size:.9rem;line-height:1.4}
+.jump a:hover{border-color:var(--blue);background:var(--blue-soft)}
+section{margin-top:44px}
+section h2{display:flex;align-items:baseline;gap:12px;margin:0 0 6px;padding-bottom:10px;border-bottom:1px solid var(--line);font:700 1.45rem/1.4 var(--serif)}
+section h2 small{font:400 .88rem/1 var(--sans);color:var(--muted)}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-bottom:1px solid var(--line)}
+.list a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 8px;color:inherit;text-decoration:none;border-radius:8px}
+.list a:hover{background:var(--blue-soft)}
+.title{font-weight:500;overflow-wrap:anywhere}
+.file{grid-column:1;font:400 .85rem/1.5 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.go{grid-row:1 / span 2;grid-column:2;color:var(--blue);font-size:.9rem;white-space:nowrap}
+.empty{margin-top:40px;padding:16px;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}
+footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>學習網頁入口</h1>
+    <p class="lead">Python、JavaScript、AI、資料庫與提示詞(Prompt)的互動網頁,都從這裡進入。</p>
+    <p class="handle">tewei0328.github.io</p>
+  </header>
+
+  <div class="tools">
+    <input class="search" id="q" type="search" placeholder="搜尋標題或檔名,例如 js、db、prompt" aria-label="搜尋網頁">
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+  <ul class="jump" id="jump" aria-label="分類"></ul>
+
+  <main id="groups"></main>
+  <p class="empty" id="empty" hidden>找不到符合的網頁,換個關鍵字試試。</p>
+
+  <footer>標題會在網頁載入時,自動讀取各頁面的 &lt;title&gt;;讀不到時顯示檔名。</footer>
+</div>
+
+<script>
+const GROUPS=[
+  {id:'python',name:'Python',files:['py1.html']},
+  {id:'js',name:'JavaScript 與網頁',files:['javascript.html','js1.html','js1a.html','three-js.html']},
+  {id:'ai',name:'AI',files:['ai_test1.html','ai_test2.html','ai_test3.html','ccs_ai_exam.html','ccs_ai_exam_gemini.html']},
+  {id:'db',name:'資料庫',files:['db1_test1.html','db1_test2.html','db1_test3.html','db1_test4.html','db2_test1.html','db2_test2.html','db2_test3.html']},
+  {id:'prompt',name:'提示詞(Prompt)',files:['prompt1.html','prompt3.html','prompt4.html','prompt5.html','prompt6.html']},
+  {id:'other',name:'其他',files:['md_marp.html','small_shop_diagnosis_4week_course.html','index2.html']}
+];
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+$('#groups').innerHTML=GROUPS.map(g=>`
+  <section id="g-${g.id}" data-group>
+    <h2>${esc(g.name)} <small data-n>${g.files.length} 個</small></h2>
+    <ul class="list">${g.files.map(f=>`
+      <li data-item data-file="${esc(f)}">
+        <a href="${esc(f)}">
+          <span class="title">${esc(f.replace(/\.html$/,''))}</span>
+          <span class="file">${esc(f)}</span>
+          <span class="go">開啟</span>
+        </a>
+      </li>`).join('')}
+    </ul>
+  </section>`).join('');
+$('#jump').innerHTML=GROUPS.map(g=>`<li><a href="#g-${g.id}">${esc(g.name)}</a></li>`).join('');
+
+/* 讀取各頁面的 <title> */
+$$('[data-item]').forEach(li=>{
+  fetch(li.dataset.file).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+    const m=t.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    const title=m&&m[1].replace(/\s+/g,' ').trim();
+    if(title){$('.title',li).textContent=title;li.dataset.title=title;filter();}
+  }).catch(()=>{});
+});
+
+/* 搜尋 */
+function filter(){
+  const k=$('#q').value.trim().toLowerCase();
+  let total=0;
+  $$('[data-group]').forEach(sec=>{
+    let n=0;
+    $$('[data-item]',sec).forEach(li=>{
+      const hay=(li.dataset.file+' '+(li.dataset.title||'')).toLowerCase();
+      const show=!k||hay.includes(k);
+      li.hidden=!show;if(show)n++;
+    });
+    sec.hidden=n===0;$('[data-n]',sec).textContent=n+' 個';total+=n;
+  });
+  $('#count').textContent=`共 ${total} 個網頁`;
+  $('#empty').hidden=total>0;
+}
+$('#q').addEventListener('input',filter);
+filter();
+</script>
+</body>
+</html>
