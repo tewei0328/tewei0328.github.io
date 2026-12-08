@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Python 入門教室｜可複製程式碼 + 直接開 Colab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1a1d26;
+      --muted: #5c6578;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --success: #059669;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Noto Sans TC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    aside {
+      background: #fff;
+      border-right: 1px solid var(--border);
+      padding: 28px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    aside h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    aside .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    nav a {
+      display: block;
+      padding: 10px 14px;
+      border-radius: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+      transition: all 0.15s;
+    }
+
+    nav a:hover,
+    nav a.active {
+      background: #eff6ff;
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    nav a span {
+      display: inline-flex;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #64748b;
+      font-size: 0.75rem;
+      align-items: center;
+      justify-content: center;
+      margin-right: 8px;
+      font-weight: 600;
+    }
+
+    nav a.active span {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Main */
+    main {
+      padding: 40px 48px 80px;
+      max-width: 860px;
+    }
+
+    .hero {
+      margin-bottom: 48px;
+    }
+
+    .hero h1 {
+      font-size: 2.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 620px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    section {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 36px;
+      margin-bottom: 28px;
+      border: 1px solid var(--border);
+    }
+
+    section h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    section h2 .num {
+      background: var(--primary);
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    section .lead {
+      color: var(--muted);
+      margin-bottom: 24px;
+      font-size: 0.98rem;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 28px 0 12px;
+    }
+
+    p, li {
+      margin-bottom: 10px;
+    }
+
+    ul {
+      padding-left: 1.4em;
+      margin-bottom: 16px;
+    }
+
+    code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.9em;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #0f172a;
+    }
+
+    /* Tables */
+    .tbl-wrap {
+      overflow-x: auto;
+      margin: 16px 0 24px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Code block */
+    .code-block {
+      background: var(--code-bg);
+      border-radius: 10px;
+      margin: 18px 0 24px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+    }
+
+    .code-title {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      font-weight: 500;
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .code-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-copy {
+      background: #334155;
+      color: #e2e8f0;
+    }
+    .btn-copy:hover { background: #475569; }
+    .btn-copy.copied {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-colab {
+      background: #f9ab00;
+      color: #1a1a1a;
+      font-weight: 600;
+    }
+    .btn-colab:hover { background: #e09a00; }
+
+    .code-block pre {
+      margin: 0;
+      padding: 18px 20px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--code-text);
+      user-select: text; /* 明確允許選取 */
+      -webkit-user-select: text;
+    }
+
+    .code-block code {
+      background: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    /* Syntax colors (simple) */
+    .kw  { color: #c084fc; }
+    .fn  { color: #60a5fa; }
+    .str { color: #86efac; }
+    .num { color: #fbbf24; }
+    .cm  { color: #64748b; }
+    .op  { color: #f472b6; }
+
+    .tip {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin: 18px 0;
+      font-size: 0.95rem;
+      color: #1e3a5f;
+    }
+
+    .tip strong { color: #1e40af; }
+
+    .try {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 20px 0;
+    }
+
+    .try h4 {
+      font-size: 0.95rem;
+      color: #166534;
+      margin-bottom: 8px;
+    }
+
+    .try ul { margin-bottom: 0; color: #14532d; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 24px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 9999;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 24px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      aside {
+        position: relative;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      main { padding: 28px 20px 60px; }
+      section { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <h1>Python 入門教室</h1>
+      <p class="subtitle">可複製 · 一鍵開 Colab</p>
+      <nav>
+        <a href="#u1" class="active"><span>1</span>基礎認識</a>
+        <a href="#u2"><span>2</span>if 條件判斷</a>
+        <a href="#u3"><span>3</span>for 迴圈</a>
+        <a href="#u4"><span>4</span>if + for 綜合</a>
+        <a href="#u5"><span>5</span>練習題</a>
+      </nav>
+    </aside>
+
+    <main>
+      <div class="hero">
+        <div class="badge">參考自 tewei0328 的互動教室</div>
+        <h1>Python 入門教室</h1>
+        <p>
+          學會兩件事：讓程式做決定（<code>if / else</code>），以及讓程式重複做事（<code>for</code>）。
+          每個範例都能直接選取、複製，並一鍵連到 Google Colab 執行。
+        </p>
+      </div>
+
+      <!-- ========== 1 ========== -->
+      <section id="u1">
+        <h2><span class="num">1</span> Python 基礎認識</h2>
+        <p class="lead">變數、print()、基本語法</p>
+
+        <p>Python 程式會從第一行開始，由上往下一行一行執行。先認識三個最基本的東西：</p>
+
+        <ul>
+          <li><strong>變數</strong>：替一個值取名字，之後用名字就能取回它。<code>age = 19</code> 的意思是「把 19 放進叫 age 的盒子」。這裡的 <code>=</code> 是「放進去」，不是數學的「等於」。</li>
+          <li><strong>print()</strong>：把括號裡的內容顯示在輸出區。有多個內容時用逗號隔開，Python 會自動在中間加一個空白。</li>
+          <li><strong>註解</strong>：<code>#</code> 後面的文字電腦會忽略，是寫給人看的筆記。</li>
+        </ul>
+
+        <div class="code-block" data-code="age = 19
+name = &quot;小明&quot;
+print(&quot;哈囉&quot;, name)
+print(&quot;你今年&quot;, age, &quot;歲&quot;)">
+          <div class="code-header">
+            <span class="code-title">範例：變數與 print()</span>
+            <div class="code-actions">
+              <button class="btn btn-copy" onclick="copyCode(this)">複製</button>
+              <button class="btn btn-colab" onclick="openColab(this)">在 Colab 開啟</button>
+            </div>
+          </div>
+          <pre><code><span class="cm"># 變數：把值放進有名字的盒子</span>
+age = <span class="num">19</span>
+name = <span class="str">"小明"</span>
+
+<span class="cm"># print：把內容顯示出來</span>
+<span class="fn">print</span>(<span class="str">"哈囉"</span>, name)
+<span class="fn">print</span>(<span class="str">"你今年"</span>, age, <span class="str">"歲"</span>)</code></pre>
+        </div>
+
+        <h3>常見的資料型態</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>型態</th><th>範例</th><th>說明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>整數 int</td><td><code>19</code></td><td>沒有小數點的數字</td></tr>
+              <tr><td>小數 float</td><td><code>3.14</code></td><td>有小數點的數字；<code>7 / 2</code> 的結果是 <code>3.5</code></td></tr>
+              <tr><td>文字 str</td><td><code>"小明"</code></td><td>一定要用引號包起來，沒有引號 Python 會當成變數名稱</td></tr>
+              <tr><td>布林 bool</td><td><code>True</code> / <code>False</code></td><td>只有兩種值，下一單元的 if 就靠它做決定</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="try">
+          <h4>試試看</h4>
+          <ul>
+            <li>把 <code>age</code> 改成 20，再執行看看。</li>
+            <li>把 <code>"小明"</code> 換成你自己的名字。</li>
+            <li>刪掉 <code>"哈囉"</code> 的兩個引號，觀察錯誤訊息怎麼提醒你。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ========== 2 ========== -->
+      <section id="u2">
+        <h2><span class="num">2</span> if 條件判斷</h2>
+        <p class="lead">讓程式依照情況，走不同的路</p>
+
+        <p>生活中常有「如果…就…，否則…」的決定。Python 用 <code>if</code> 檢查一個條件是 <code>True</code> 還是 <code>False</code>，再決定執行哪一區程式。</p>
+
+        <ul>
+          <li>條件後面一定要有冒號 <code>:</code>。</li>
+          <li>要執行的內容要縮排，通常是 4 個空白。同一區的縮排要一致。</li>
+          <li>條件是 True 就執行 if 這一區；否則執行 else 這一區，兩區不會同時執行。</li>
+        </ul>
+
+        <div class="code-block" data-code="score = 75
+if score >= 60:
+    print(&quot;及格&quot;)
+else:
+    print(&quot;不及格&quot;)">
+          <div class="code-header">
+            <span class="code-title">範例：及格判斷</span>
+            <div class="code-actions">
+              <button class="btn btn-copy" onclick="copyCode(this)">複製</button>
+              <button class="btn btn-colab" onclick="openColab(this)">在 Colab 開啟</button>
+            </div>
+          </div>
+          <pre><code>score = <span class="num">75</span>
+<span class="kw">if</span> score >= <span class="num">60</span>:
+    <span class="fn">print</span>(<span class="str">"及格"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"不及格"</span>)</code></pre>
+        </div>
+
+        <h3>比較運算子</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>符號</th><th>意思</th><th>例子</th><th>結果</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>==</code></td><td>等於</td><td><code>5 == 5</code></td><td>True</td></tr>
+              <tr><td><code>!=</code></td><td>不等於</td><td><code>5 != 3</code></td><td>True</td></tr>
+              <tr><td><code>&gt;</code></td><td>大於</td><td><code>5 &gt; 8</code></td><td>False</td></tr>
+              <tr><td><code>&lt;</code></td><td>小於</td><td><code>5 &lt; 8</code></td><td>True</td></tr>
+              <tr><td><code>&gt;=</code></td><td>大於或等於</td><td><code>60 &gt;= 60</code></td><td>True</td></tr>
+              <tr><td><code>&lt;=</code></td><td>小於或等於</td><td><code>61 &lt;= 60</code></td><td>False</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tip">
+          <strong>最容易搞混：= 與 ==</strong><br>
+          一個等號 <code>=</code> 是「把值放進變數」；兩個等號 <code>==</code> 才是「比較是否相等」。寫在 if 後面的條件要用 <code>==</code>。
+        </div>
+
+        <p>要同時滿足兩個條件用 <code>and</code>，滿足其中一個就好用 <code>or</code>。條件不只兩種結果時，可以加上 <code>elif</code>：</p>
+
+        <div class="code-block" data-code="score = 85
+if score >= 90:
+    print(&quot;優等&quot;)
+elif score >= 80:
+    print(&quot;甲等&quot;)
+elif score >= 70:
+    print(&quot;乙等&quot;)
+elif score >= 60:
+    print(&quot;丙等&quot;)
+else:
+    print(&quot;不及格&quot;)">
+          <div class="code-header">
+            <span class="code-title">範例：加上 elif 分級</span>
+            <div class="code-actions">
+              <button class="btn btn-copy" onclick="copyCode(this)">複製</button>
+              <button class="btn btn-colab" onclick="openColab(this)">在 Colab 開啟</button>
+            </div>
+          </div>
+          <pre><code>score = <span class="num">85</span>
+<span class="kw">if</span> score >= <span class="num">90</span>:
+    <span class="fn">print</span>(<span class="str">"優等"</span>)
+<span class="kw">elif</span> score >= <span class="num">80</span>:
+    <span class="fn">print</span>(<span class="str">"甲等"</span>)
+<span class="kw">elif</span> score >= <span class="num">70</span>:
+    <span class="fn">print</span>(<span class="str">"乙等"</span>)
+<span class="kw">elif</span> score >= <span class="num">60</span>:
+    <span class="fn">print</span>(<span class="str">"丙等"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"不及格"</span>)</code></pre>
+        </div>
+
+        <div class="try">
+          <h4>試試看</h4>
+          <ul>
+            <li>把分數調成 60、59：剛好在邊界時結果是什麼？</li>
+            <li>把分數調成 90、89、80，觀察哪一行被執行。</li>
+            <li>想一想：為什麼 elif 的順序要從高分排到低分？</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ========== 3 ========== -->
+      <section id="u3">
+        <h2><span class="num">3</span> for 迴圈</h2>
+        <p class="lead">同一件事要做很多次，交給電腦</p>
+
+        <p>想印出 1 到 5，不需要寫五次 <code>print</code>。<code>for</code> 會讓一段程式重複執行，每一圈都換一個新的值。</p>
+
+        <ul>
+          <li><code>range(1, 6)</code> 產生 1、2、3、4、5。<strong>起點包含，終點不包含</strong>。</li>
+          <li>每一圈，變數（例如 <code>i</code>）會換成下一個值。</li>
+          <li>有縮排的內容才算「每一圈要做的事」，沒縮排的程式只會在迴圈結束後執行一次。</li>
+        </ul>
+
+        <div class="code-block" data-code="for i in range(1, 6):
+    print(i)">
+          <div class="code-header">
+            <span class="code-title">範例：印出 1 到 5</span>
+            <div class="code-actions">
+              <button class="btn btn-copy" onclick="copyCode(this)">複製</button>
+              <button class="btn btn-colab" onclick="openColab(this)">在 Colab 開啟</button>
+            </div>
+          </div>
+          <pre><code><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">6</span>):
+    <span class="fn">print</span>(i)</code></pre>
+        </div>
+
+        <h3>range() 的幾種寫法</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>寫法</th><th>產生的數字</th><th>說明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>range(5)</code></td><td>0, 1, 2, 3, 4</td><td>只給一個數字：從 0 開始，共 5 個</td></tr>
+              <tr><td><code>range(1, 6)</code></td><td>1, 2, 3, 4, 5</td><td>指定起點與終點</td></tr>
+              <tr><td><code>range(2, 10, 3)</code></td><td>2, 5, 8</td><td>第三個數字是每次增加多少</td></tr>
+              <tr><td><code>range(5, 0, -1)</code></td><td>5, 4, 3, 2, 1</td><td>用負數就能倒著數</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tip">
+          <strong>為什麼是 0 開始？</strong><br>
+          程式設計裡常從 0 開始計數，<code>range(5)</code> 的 5 代表「跑 5 圈」，所以數字是 0 到 4。
+        </div>
+
+        <div class="code-block" data-code="print(&quot;偶數示範：&quot;)
+for i in range(2, 11, 2):
+    print(i)
+
+print(&quot;倒數：&quot;)
+for i in range(5, 0, -1):
+    print(i)">
+          <div class="code-header">
+            <span class="code-title">範例：不同的 range 寫法</span>
+            <div class="code-actions">
+              <button class="btn btn-copy" onclick="copyCode(this)">複製</button>
+              <button class="btn btn-colab" onclick="openColab(this)">在 Colab 開啟</button>
+            </div>
+          </div>
+          <pre><code><span class="fn">print</span>(<span class="str">"偶數示範："</span>)
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">2</span>, <span class="num">11</span>, <span class="num">2</span>):
+    <span class="fn">print</span>(i)
+
+<span class="fn">print</span>(<span class="str">"倒數："</span>)
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>, <span class="num">0</span>, <span class="num">-1</span>):
+    <span class="fn">print</span>(i)</code></pre>
+        </div>
+
+        <div class="try">
+          <h4>試試看</h4>
+          <ul>
+            <li>把 stop 改成 11，會多跑幾圈？</li>
+            <li>step 改成 2，看看 i 的變化。</li>
+            <li>start 設 10、stop 設 0、step 設 -2，再看看會發生什麼事。</li>
+            <li>把 start 和 stop 設成一樣的數字，迴圈會跑幾圈？</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ========== 4 ========== -->
+      <section id="u4">
+        <h2><span class="num">4</span> if + for 綜合應用</h2>
+        <p class="lead">每一圈都問一個問題</p>
+
+        <p>把兩個語法合起來：<code>for</code> 負責一圈一圈跑，<code>if</code> 負責在每一圈判斷要不要做事。下面的範例從 1 數到 5，只替偶數印出訊息。</p>
+
+        <div class="code-block" data-code="for i in range(1, 6):
+    if i % 2 == 0:
+        print(i, &quot;是偶數&quot;)">
+          <div class="code-header">
+            <span class="code-title">範例：只印偶數</span>
+            <div class="code-actions">
+              <button class="btn btn-copy" onclick="copyCode(this)">複製</button>
+              <button class="btn btn-colab" onclick="openColab(this)">在 Colab 開啟</button>
+            </div>
+          </div>
+          <pre><code><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">6</span>):
+    <span class="kw">if</span> i % <span class="num">2</span> == <span class="num">0</span>:
+        <span class="fn">print</span>(i, <span class="str">"是偶數"</span>)</code></pre>
+        </div>
+
+        <div class="tip">
+          <strong>怎麼讀這段程式</strong><br>
+          • 第 1 行 <code>for</code>：外層迴圈，i 依序是 1 到 5。<br>
+          • 第 2 行 <code>if</code>：縮排一層，每一圈都會檢查一次。 <code>i % 2</code> 是「i 除以 2 的餘數」，偶數的餘數是 0。<br>
+          • 第 3 行：縮排兩層，只有 if 成立的那幾圈才會執行。<br>
+          <strong>縮排就是「誰在誰裡面」。</strong>
+        </div>
+
+        <div class="code-block" data-code="total = 0
+for i in range(1, 11):
+    total = total + i
+print(&quot;1 到 10 的總和 =&quot;, total)">
+          <div class="code-header">
+            <span class="code-title">範例：累加 1 到 10</span>
+            <div class="code-actions">
+              <button class="btn btn-copy" onclick="copyCode(this)">複製</button>
+              <button class="btn btn-colab" onclick="openColab(this)">在 Colab 開啟</button>
+            </div>
+          </div>
+          <pre><code>total = <span class="num">0</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">11</span>):
+    total = total + i
+<span class="fn">print</span>(<span class="str">"1 到 10 的總和 ="</span>, total)</code></pre>
+        </div>
+      </section>
+
+      <!-- ========== 5 ========== -->
+      <section id="u5">
+        <h2><span class="num">5</span> 練習題</h2>
+        <p class="lead">自己動手寫，再貼到 Colab 驗證</p>
+
+        <h3>練習 1：及格判斷</h3>
+        <p>用 <code>if / else</code>：分數大於或等於 60 印出「及格」，否則印出「不及格」。第一行 <code>score = 82</code> 請保留。</p>
+        <div class="code-block" data-code="score = 82
+# 請在下方寫出 if / else 判斷
+">
+          <div class="code-header">
+            <span class="code-title">練習 1 起始程式碼</span>
+            <div class="code-actions">
+              <button class="btn btn-copy" onclick="copyCode(this)">複製</button>
+              <button class="btn btn-colab" onclick="openColab(this)">在 Colab 開啟</button>
+            </div>
+          </div>
+          <pre><code>score = <span class="num">82</span>
+<span class="cm"># 請在下方寫出 if / else 判斷</span>
+</code></pre>
+        </div>
+
+        <h3>練習 2：只印偶數</h3>
+        <p>目前的程式會印出 1 到 10 的全部數字。請加上 <code>if</code>，只印出偶數。</p>
+        <div class="code-block" data-code="for i in range(1, 11):
+    print(i)
+# 請改成只印偶數">
+          <div class="code-header">
+            <span class="code-title">練習 2 起始程式碼</span>
+            <div class="code-actions">
+              <button class="btn btn-copy" onclick="copyCode(this)">複製</button>
+              <button class="btn btn-colab" onclick="openColab(this)">在 Colab 開啟</button>
+            </div>
+          </div>
+          <pre><code><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">11</span>):
+    <span class="fn">print</span>(i)
+<span class="cm"># 請改成只印偶數</span></code></pre>
+        </div>
+
+        <h3>練習 3：累加到 100</h3>
+        <p>用 <code>for</code> 把 1 到 100 全部加起來，最後印出總和。</p>
+        <div class="code-block" data-code="# 請寫出累加 1 到 100 的程式
+">
+          <div class="code-header">
+            <span class="code-title">練習 3 起始程式碼</span>
+            <div class="code-actions">
+              <button class="btn btn-copy" onclick="copyCode(this)">複製</button>
+              <button class="btn btn-colab" onclick="openColab(this)">在 Colab 開啟</button>
+            </div>
+          </div>
+          <pre><code><span class="cm"># 請寫出累加 1 到 100 的程式</span>
+</code></pre>
+        </div>
+
+        <div class="tip">
+          完成後可以點「在 Colab 開啟」，程式碼會自動複製到剪貼簿，接著到 Colab 貼上執行即可驗證答案。
+        </div>
+      </section>
+
+      <footer>
+        參考原始互動教室：<a href="https://tewei0328.github.io/py1.html" target="_blank" rel="noopener">tewei0328.github.io/py1.html</a>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // 複製程式碼
+    function copyCode(btn) {
+      const block = btn.closest('.code-block');
+      const code = block.getAttribute('data-code');
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = '已複製！';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = '複製';
+          btn.classList.remove('copied');
+        }, 1800);
+      }).catch(() => {
+        // fallback
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.textContent = '已複製！';
+        setTimeout(() => btn.textContent = '複製', 1800);
+      });
+    }
+
+    // 開啟 Colab：先複製程式碼，再開新分頁
+    function openColab(btn) {
+      const block = btn.closest('.code-block');
+      const code = block.getAttribute('data-code');
+
+      navigator.clipboard.writeText(code).then(() => {
+        showToast('程式碼已複製！請到 Colab 貼上（Ctrl + V 或 Cmd + V）');
+        // 稍等一下再開，讓使用者看到提示
+        setTimeout(() => {
+          window.open('https://colab.research.google.com/#create=true', '_blank');
+        }, 400);
+      }).catch(() => {
+        showToast('請手動複製程式碼後，再到 Colab 貼上');
+        window.open('https://colab.research.google.com/#create=true', '_blank');
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    // 側邊欄高亮
+    const links = document.querySelectorAll('nav a');
+    const sections = document.querySelectorAll('section');
+
+    function updateActive() {
+      let current = '';
+      sections.forEach(sec => {
+        const top = sec.offsetTop - 100;
+        if (window.scrollY >= top) current = sec.id;
+      });
+      links.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    }
+    window.addEventListener('scroll', updateActive);
+    updateActive();
+  </script>
+</body>
+</html>
