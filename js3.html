@@ -1,0 +1,2678 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>互動式網頁程式設計學習沙盒 | HTML · CSS · JS 12單元完整教學版（拖拉挑戰模式）</title>
+  <style>
+    :root {
+      --bg-page: #f4f6fb;
+      --bg-card: #ffffff;
+      --bg-editor: #1e222a;
+      --bg-editor-header: #161920;
+      --bg-console: #0f131a;
+      --bg-subtle: #eef2f9;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --text-editor: #e2e8f0;
+      --border-color: #dbe3ef;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-purple: #8b5cf6;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0b0f19;
+      --bg-card: #131926;
+      --bg-editor: #0d1117;
+      --bg-editor-header: #080b10;
+      --bg-console: #070a0f;
+      --bg-subtle: #1c2436;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-editor: #e2e8f0;
+      --border-color: #263147;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* 頂部標題列 */
+    .topbar {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0ea5e9 100%);
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-family: Consolas, Monaco, monospace;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .brand h1 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.83rem; opacity: 0.92; }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.88);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .mode-btn.challenge-active {
+      background: #f59e0b;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.45);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-run {
+      background: #10b981;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+    }
+    .btn-run:hover { background: #059669; transform: translateY(-1px); }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .btn-reset:hover { background: rgba(255, 255, 255, 0.3); }
+
+    .btn-theme {
+      background: rgba(15, 23, 42, 0.35);
+      color: #ffffff;
+      padding: 7px 10px;
+    }
+
+    /* 單元導覽區 */
+    .container {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 14px 20px 28px;
+    }
+
+    .unit-nav-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+
+    .unit-nav-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .unit-nav-title { font-weight: 700; font-size: 0.94rem; }
+
+    .category-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .filter-chip {
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-chip.active, .filter-chip:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .unit-buttons { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .unit-btn {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .unit-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .unit-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .unit-tag {
+      font-size: 0.69rem;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.08);
+    }
+    .unit-btn.active .unit-tag { background: rgba(255, 255, 255, 0.24); color: #ffffff; }
+
+    /* 學習重點橫幅 */
+    .focus-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-left: 5px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 11px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .focus-text-group { flex: 1 1 560px; }
+
+    .focus-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 2px 9px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    .focus-desc { margin: 0; font-size: 0.91rem; color: var(--text-main); }
+
+    .focus-concepts { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .concept-pill {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.76rem;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .shortcut-hint {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 6px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* 課堂拖拉挑戰任務卡片 */
+    .challenge-card {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(234, 88, 12, 0.07));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-left: 5px solid #f59e0b;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .challenge-info { flex: 1 1 540px; }
+
+    .challenge-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: #b45309;
+      margin-bottom: 3px;
+    }
+    [data-theme="dark"] .challenge-title { color: #fbbf24; }
+
+    .challenge-task { margin: 0; font-size: 0.9rem; color: var(--text-main); }
+
+    .challenge-hint-box {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      background: var(--bg-card);
+      border: 1px dashed #f59e0b;
+      padding: 6px 10px;
+      border-radius: 7px;
+    }
+
+    .challenge-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn-check { background: #2563eb; color: #ffffff; }
+    .btn-check:hover { background: #1d4ed8; }
+
+    .btn-hint { background: #f59e0b; color: #ffffff; }
+    .btn-hint:hover { background: #d97706; }
+
+    .btn-solution { background: #8b5cf6; color: #ffffff; }
+    .btn-solution:hover { background: #7c3aed; }
+
+    /* 主工作區雙欄佈局 */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 程式碼編輯器分頁列 */
+    .editor-header {
+      background: var(--bg-editor-header);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #2b3240;
+      flex-wrap: wrap;
+    }
+
+    .tabs { display: flex; gap: 6px; }
+
+    .tab-btn {
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 6px 13px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: #f8fafc; background: rgba(255, 255, 255, 0.06); }
+    .tab-btn.active { background: var(--bg-editor); color: #ffffff; border-color: #334155; }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .dot-html { background: #f97316; }
+    .dot-css { background: #38bdf8; }
+    .dot-js { background: #facc15; }
+
+    .btn-copy {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .btn-copy:hover { background: rgba(255, 255, 255, 0.18); }
+
+    .editor-body {
+      position: relative;
+      background: var(--bg-editor);
+      flex: 1;
+      display: flex;
+      min-height: 550px;
+    }
+
+    textarea.code-input {
+      width: 100%;
+      height: 100%;
+      min-height: 550px;
+      background: var(--bg-editor);
+      color: var(--text-editor);
+      border: none;
+      outline: none;
+      resize: vertical;
+      padding: 16px;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, Monaco, "Courier New", monospace;
+      font-size: 0.91rem;
+      line-height: 1.65;
+      tab-size: 2;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    /* =========================================================
+       拖拉式挑戰區專屬樣式 (左側程式碼挖空 + 右側 1.5 倍積木選項池)
+       ========================================================= */
+    .dnd-workspace {
+      display: grid;
+      grid-template-columns: 1fr 235px;
+      width: 100%;
+      min-height: 550px;
+      background: var(--bg-editor);
+    }
+
+    @media (max-width: 720px) {
+      .dnd-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dnd-code-area {
+      padding: 16px;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, Monaco, "Courier New", monospace;
+      font-size: 0.9rem;
+      line-height: 2.05;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre;
+      border-right: 1px solid #2d3748;
+    }
+
+    .dnd-comment { color: #64748b; font-style: italic; }
+
+    /* 程式碼中的拖拉插槽 (Drop Slot) */
+    .drop-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 76px;
+      height: 26px;
+      padding: 0 8px;
+      margin: 0 2px;
+      vertical-align: middle;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1.5px dashed #38bdf8;
+      border-radius: 6px;
+      color: #7dd3fc;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .drop-slot.drag-over {
+      background: rgba(56, 189, 248, 0.35);
+      border-style: solid;
+      transform: scale(1.06);
+    }
+
+    .drop-slot.filled {
+      background: #2563eb;
+      border: 1.5px solid #60a5fa;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+    }
+
+    .drop-slot.correct {
+      background: #059669 !important;
+      border-color: #34d399 !important;
+      color: #ffffff !important;
+    }
+
+    .drop-slot.wrong {
+      background: #dc2626 !important;
+      border-color: #f87171 !important;
+      color: #ffffff !important;
+      animation: shake 0.28s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* 右側 1.5 倍積木選項池 */
+    .dnd-bank {
+      background: #161b24;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dnd-bank-header {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fbbf24;
+      border-bottom: 1px solid #2d3748;
+      padding-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .dnd-bank-sub {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      font-weight: normal;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .dnd-chips-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-content: flex-start;
+      flex: 1;
+    }
+
+    .drag-chip {
+      background: #273043;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: grab;
+      user-select: none;
+      transition: all 0.15s ease;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+
+    .drag-chip:hover {
+      background: #334155;
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+
+    .drag-chip:active {
+      cursor: grabbing;
+    }
+
+    .drag-chip.used {
+      opacity: 0.35;
+      text-decoration: line-through;
+      cursor: default;
+    }
+
+    .dnd-tip-footer {
+      font-size: 0.73rem;
+      color: #94a3b8;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 7px 8px;
+      border-radius: 6px;
+      line-height: 1.45;
+    }
+
+    .hidden { display: none !important; }
+
+    /* 右側預覽與 Console */
+    .right-column { display: flex; flex-direction: column; gap: 14px; }
+
+    .preview-header {
+      background: var(--bg-subtle);
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .sync-status {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #059669;
+      background: rgba(16, 185, 129, 0.14);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    iframe#previewFrame {
+      width: 100%;
+      height: 365px;
+      border: none;
+      background: #ffffff;
+    }
+
+    /* Console 面板 */
+    .console-panel {
+      background: var(--bg-console);
+      color: #e2e8f0;
+      border-radius: var(--radius);
+      border: 1px solid #263147;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+    }
+
+    .console-header {
+      background: #161d2b;
+      padding: 8px 14px;
+      border-bottom: 1px solid #263147;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+    }
+
+    .console-title {
+      font-family: Consolas, Monaco, monospace;
+      font-weight: 700;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .console-count {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      font-size: 0.74rem;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .btn-clear {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .btn-clear:hover { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+
+    .console-output {
+      padding: 12px 14px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.84rem;
+      height: 185px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .console-placeholder { color: #64748b; font-style: italic; }
+
+    .log-line {
+      padding: 4px 8px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid #38bdf8;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .log-line.warn { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.1); color: #fde68a; }
+    .log-line.error { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
+    .log-time { color: #64748b; font-size: 0.74rem; margin-right: 6px; }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">&lt;/&gt;</div>
+      <div>
+        <h1>網頁程式設計學習沙盒 (HTML · CSS · JS 12單元整合實戰)</h1>
+        <p>即時修改 · 立即預覽 · 拖拉積木挑戰語法結構</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="mode-switch" role="group" aria-label="教學模式切換">
+        <button class="mode-btn active" id="demoModeBtn">📖 講解示範</button>
+        <button class="mode-btn" id="challengeModeBtn">🧩 拖拉挑戰題</button>
+      </div>
+
+      <label class="toggle-label" title="輸入程式碼後自動更新右側預覽">
+        <input type="checkbox" id="autoRunCheck" checked />
+        <span>自動更新</span>
+      </label>
+      <button class="btn btn-run" id="runBtn" title="快捷鍵：Ctrl + Enter">▶ 執行程式碼</button>
+      <button class="btn btn-reset" id="resetBtn">↺ 重設本題</button>
+      <button class="btn btn-theme" id="themeBtn" title="切換亮色 / 深色介面">☀️</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 單元選擇導覽列 -->
+    <section class="unit-nav-card">
+      <div class="unit-nav-header">
+        <div class="unit-nav-title">📚 教學範例單元（共 12 個漸進式實作單元）：</div>
+        <div class="category-filters" id="categoryFilters">
+          <button class="filter-chip active" data-cat="all">全部單元 (12)</button>
+          <button class="filter-chip" data-cat="intro">三劍客入門</button>
+          <button class="filter-chip" data-cat="syntax">JS 基礎語法</button>
+          <button class="filter-chip" data-cat="flow">條件與迴圈</button>
+          <button class="filter-chip" data-cat="funcdata">函式與資料結構</button>
+          <button class="filter-chip" data-cat="dombom">DOM 與 BOM</button>
+        </div>
+      </div>
+      <div class="unit-buttons" id="unitButtons"></div>
+    </section>
+
+    <!-- 學習重點說明欄 -->
+    <section class="focus-banner">
+      <div class="focus-text-group">
+        <span class="focus-badge" id="focusBadge">單元重點</span>
+        <p class="focus-desc" id="focusDesc"></p>
+        <div class="focus-concepts" id="focusConcepts"></div>
+      </div>
+      <div class="shortcut-hint">💡 提示：支援 <b>Tab</b> 鍵縮排 · <b>Ctrl + Enter</b> 立即執行</div>
+    </section>
+
+    <!-- 拖拉挑戰任務橫幅 -->
+    <section class="challenge-card hidden" id="challengeBanner">
+      <div class="challenge-info">
+        <div class="challenge-title">🧩 課堂拖拉挑戰任務（從右側積木池拖拉至程式碼空格，注意「物件 . 屬性」已拆成兩格！）</div>
+        <p class="challenge-task" id="challengeTask"></p>
+        <div class="challenge-hint-box hidden" id="challengeHintBox"></div>
+      </div>
+      <div class="challenge-actions">
+        <button class="btn btn-check" id="checkDndBtn">✅ 檢查與執行</button>
+        <button class="btn btn-hint" id="toggleHintBtn">💡 顯示提示</button>
+        <button class="btn btn-solution" id="revealSolutionBtn">🔑 揭曉完整解答</button>
+      </div>
+    </section>
+
+    <!-- 左右主工作區 -->
+    <section class="workspace">
+      <!-- 左欄：HTML / CSS / JS 三分頁編輯器 -->
+      <div class="panel">
+        <div class="editor-header">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="html"><span class="dot dot-html"></span>HTML (結構)</button>
+            <button class="tab-btn" data-tab="css"><span class="dot dot-css"></span>CSS (樣式)</button>
+            <button class="tab-btn" data-tab="js"><span class="dot dot-js"></span>JavaScript (互動)</button>
+          </div>
+          <button class="btn-copy" id="copyBtn">📋 複製目前分頁</button>
+        </div>
+        <div class="editor-body">
+          <textarea id="htmlCode" class="code-input" spellcheck="false" aria-label="HTML 程式碼編輯區"></textarea>
+          <textarea id="cssCode" class="code-input hidden" spellcheck="false" aria-label="CSS 程式碼編輯區"></textarea>
+          <textarea id="jsCode" class="code-input hidden" spellcheck="false" aria-label="JavaScript 程式碼編輯區"></textarea>
+
+          <!-- 拖拉挑戰專用介面（僅在拖拉挑戰模式 + JS 分頁顯示） -->
+          <div id="dndContainer" class="dnd-workspace hidden">
+            <div id="dndCodeArea" class="dnd-code-area"></div>
+            <aside class="dnd-bank">
+              <div class="dnd-bank-header">
+                🧱 語法積木選項池
+                <span class="dnd-bank-sub" id="dndRatioInfo">共 6 格需填（提供 9 個選項）</span>
+              </div>
+              <div id="dndChipsList" class="dnd-chips-list"></div>
+              <div class="dnd-tip-footer">
+                💡 <b>操作技巧：</b><br>
+                1. 拖拉右側積木放入藍色虛線框。<br>
+                2. <b>點擊</b>已填入的框可退回積木。<br>
+                3. <code>物件.屬性</code> 拆成兩格分開拖拉！
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右欄：即時預覽視窗 + Console 主控台 -->
+      <div class="right-column">
+        <div class="panel">
+          <div class="preview-header">
+            <span>🌐 即時預覽視窗 (Output)</span>
+            <span class="sync-status" id="syncStatus">已同步最新畫面</span>
+          </div>
+          <iframe id="previewFrame" title="網頁即時預覽視窗"></iframe>
+        </div>
+
+        <div class="console-panel">
+          <div class="console-header">
+            <div class="console-title">
+              <span>&gt;_ Console 主控台輸出</span>
+              <span class="console-count" id="consoleCount">0 筆訊息</span>
+            </div>
+            <button class="btn-clear" id="clearConsoleBtn">🗑️ 清除紀錄</button>
+          </div>
+          <div class="console-output" id="consoleOutput">
+            <div class="console-placeholder">// 這裡會顯示 JavaScript 的 console.log() 與錯誤訊息...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">提示訊息</div>
+
+  <script>
+    // =========================================================
+    // 12 個教學單元資料庫（含「物件.屬性」拆分式拖拉題設計）
+    // =========================================================
+    const lessons = [
+      {
+        id: 1,
+        category: "intro",
+        tag: "入門",
+        title: "1. 基礎認識與按鈕互動",
+        focus: "理解網頁三劍客的分工：HTML 建立按鈕與文字骨架、CSS 美化外觀與漸層、JavaScript 監聽點擊事件並輸出訊息到 Console。",
+        concepts: ["HTML 標籤結構", "CSS 漸層與圓角", "addEventListener('click')", "console.log()"],
+        challengeTask: "請完成按鈕點擊監聽：選取 DOM 元素、綁定 click 事件、更新文字屬性 textContent，並呼叫 console.log 輸出次數。",
+        challengeHint: "提示：物件與屬性之間以「.」連接，例如 btn . addEventListener 以及 text . textContent。",
+        html: `<!-- HTML 負責網頁的「骨架與內容」 -->
+<div class="card">
+  <h2>👋 哈囉！網頁三劍客</h2>
+  <p id="greeting">點擊下方按鈕，體驗 HTML、CSS 與 JS 如何合作！</p>
+  <button id="helloBtn" class="btn-grad">點我打招呼</button>
+</div>`,
+        css: `/* CSS 負責網頁的「視覺外觀與排版」 */
+body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 90vh;
+  margin: 0;
+  background: #f0f4f8;
+}
+.card {
+  background: #ffffff;
+  padding: 28px;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  text-align: center;
+  max-width: 340px;
+}
+.btn-grad {
+  background: linear-gradient(135deg, #2563eb, #06b6d4);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.btn-grad:hover { transform: scale(1.05); }`,
+        js: `// JavaScript 負責網頁的「行為互動與邏輯」
+const btn = document.getElementById("helloBtn");
+const text = document.getElementById("greeting");
+let clickCount = 0;
+
+btn.addEventListener("click", function () {
+  clickCount++;
+  text.textContent = "🎉 你已經點擊了 " + clickCount + " 次按鈕！";
+  console.log("按鈕被點擊！目前累計次數：", clickCount);
+});`,
+        dndTemplate: `// 請拖拉積木完成事件監聽與屬性修改（注意 物件.屬性 拆成兩格）
+const btn = {{0}}.{{1}}("helloBtn");
+const text = document.getElementById("greeting");
+let clickCount = 0;
+
+{{2}}.{{3}}("click", function () {
+  clickCount++;
+  {{4}}.{{5}} = "🎉 你已經點擊了 " + clickCount + " 次按鈕！";
+  console.log("按鈕被點擊！目前累計次數：", clickCount);
+});`,
+        dndBlanks: ["document", "getElementById", "btn", "addEventListener", "text", "textContent"],
+        dndDistractors: ["window", "querySelectorAll", "innerHTML"]
+      },
+      {
+        id: 2,
+        category: "syntax",
+        tag: "JS語法",
+        title: "2. JS 基礎語法：變數、型別與樣板字串",
+        focus: "演練 let 與 const 宣告變數、認識字串 (String)、數值 (Number)、布林值 (Boolean)，並使用樣板字串 (`...`) 動態組合資訊。",
+        concepts: ["let vs const", "typeof 資料型別", "樣板字串 `${}`", "Number() 轉型"],
+        challengeTask: "請完成表單取值（input 的 value 與 checkbox 的 checked）、Number() 轉型以及 typeof 型別檢查。",
+        challengeHint: "提示：文字與數字輸入框讀取 .value，核取方塊讀取 .checked；查詢型別的關鍵字是 typeof。",
+        html: `<div class="box">
+  <h3>🪪 學生個人資料卡產生器</h3>
+  <div class="field">
+    <label>姓名 (String)：</label>
+    <input type="text" id="stuName" value="陳小明" />
+  </div>
+  <div class="field">
+    <label>年齡 (Number)：</label>
+    <input type="number" id="stuAge" value="19" />
+  </div>
+  <div class="field">
+    <label><input type="checkbox" id="isMember" checked /> 已加入程式設計社團 (Boolean)</label>
+  </div>
+  <button id="buildBtn">執行語法並輸出結果</button>
+  <div id="resultCard" class="output">請點擊按鈕查看結果</div>
+</div>`,
+        css: `body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  padding: 18px;
+  background: #f8fafc;
+}
+.box {
+  max-width: 380px;
+  margin: auto;
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+.field { margin-bottom: 10px; font-size: 14px; }
+input[type="text"], input[type="number"] {
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  width: 140px;
+}
+button {
+  width: 100%;
+  padding: 10px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.output {
+  margin-top: 12px;
+  padding: 12px;
+  background: #eff6ff;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}`,
+        js: `const buildBtn = document.getElementById("buildBtn");
+const resultCard = document.getElementById("resultCard");
+
+buildBtn.addEventListener("click", () => {
+  let name = document.getElementById("stuName").value;
+  let age = Number(document.getElementById("stuAge").value);
+  let isMember = document.getElementById("isMember").checked;
+
+  console.log("name 型別:", typeof name, "| 值:", name);
+  console.log("age 型別:", typeof age, "| 明年歲數:", age + 1);
+  console.log("isMember 型別:", typeof isMember, "| 值:", isMember);
+
+  resultCard.innerHTML = \`
+    <strong>\${name}</strong>（今年 \${age} 歲，明年 \${age + 1} 歲）<br>
+    社團資格：\${isMember ? "✅ 正式社員" : "⏳ 尚未入社"}
+  \`;
+});`,
+        dndTemplate: `const buildBtn = document.getElementById("buildBtn");
+const resultCard = document.getElementById("resultCard");
+
+buildBtn.addEventListener("click", () => {
+  let name = document.getElementById("stuName").{{0}};
+  let age = {{1}}(document.getElementById("stuAge").{{2}});
+  let isMember = document.getElementById("isMember").{{3}};
+
+  console.log("age 型別:", {{4}} age, "| 明年歲數:", age + 1);
+
+  {{5}}.innerHTML = \`
+    <strong>\${name}</strong>（今年 \${age} 歲，明年 \${age + 1} 歲）<br>
+    社團資格：\${isMember ? "✅ 正式社員" : "⏳ 尚未入社"}
+  \`;
+});`,
+        dndBlanks: ["value", "Number", "value", "checked", "typeof", "resultCard"],
+        dndDistractors: ["String", "textContent", "selected"]
+      },
+      {
+        id: 3,
+        category: "syntax",
+        tag: "JS語法",
+        title: "3. 運算子與簡易計算機邏輯",
+        focus: "整合表單輸入與算術運算子 (+, -, *, /)，理解字串轉數值的重要性，並透過 CSS 呈現計算結果卡片。",
+        concepts: ["算術運算子", "parseFloat()", "toFixed(2)", "select 下拉選單"],
+        challengeTask: "請補齊數字轉換函式 parseFloat、運算符號比較，以及結果顯示元素的 textContent 設定。",
+        challengeHint: "提示：parseFloat() 可將字串轉成帶小數的數字；比較是否相等請用嚴格相等運算子 ===。",
+        html: `<div class="calc">
+  <h3>🧮 雙數四則運算計算機</h3>
+  <div class="row">
+    <input type="number" id="num1" value="15" />
+    <select id="op">
+      <option value="+">＋ (加)</option>
+      <option value="-">－ (減)</option>
+      <option value="*">× (乘)</option>
+      <option value="/">÷ (除)</option>
+    </select>
+    <input type="number" id="num2" value="4" />
+  </div>
+  <button id="calcBtn">計算結果</button>
+  <div class="res">結果：<span id="ans">19</span></div>
+</div>`,
+        css: `body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  display: flex;
+  justify-content: center;
+  padding-top: 24px;
+  background: #f1f5f9;
+}
+.calc {
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+  width: 360px;
+  text-align: center;
+}
+.row { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+input, select {
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+  width: 95px;
+}
+button {
+  background: #10b981;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  width: 100%;
+}
+.res { margin-top: 14px; font-size: 18px; font-weight: bold; color: #1e293b; }
+#ans { color: #2563eb; font-size: 22px; }`,
+        js: `const calcBtn = document.getElementById("calcBtn");
+
+calcBtn.addEventListener("click", function () {
+  const a = parseFloat(document.getElementById("num1").value) || 0;
+  const b = parseFloat(document.getElementById("num2").value) || 0;
+  const op = document.getElementById("op").value;
+  let result = 0;
+
+  if (op === "+") result = a + b;
+  else if (op === "-") result = a - b;
+  else if (op === "*") result = a * b;
+  else if (op === "/") {
+    result = b === 0 ? "除數不可為 0" : Number((a / b).toFixed(2));
+  }
+
+  document.getElementById("ans").textContent = result;
+  console.log(\`運算式：\${a} \${op} \${b} = \${result}\`);
+});`,
+        dndTemplate: `const calcBtn = document.getElementById("calcBtn");
+
+calcBtn.addEventListener("click", function () {
+  const a = {{0}}(document.getElementById("num1").{{1}}) || 0;
+  const b = parseFloat(document.getElementById("num2").value) || 0;
+  const op = document.getElementById("op").value;
+  let result = 0;
+
+  if (op {{2}} "+") result = a + b;
+  else if (op === "-") result = a - b;
+  else if (op === "*") result = a * b;
+  else if (op === "/") {
+    result = b === 0 ? "除數不可為 0" : Number((a / b).{{3}}(2));
+  }
+
+  document.getElementById("ans").{{4}} = {{5}};
+});`,
+        dndBlanks: ["parseFloat", "value", "===", "toFixed", "textContent", "result"],
+        dndDistractors: ["parseInt", "=", "Math.round"]
+      },
+      {
+        id: 4,
+        category: "flow",
+        tag: "條件判斷",
+        title: "4. if / else 條件判斷：成績等第評量",
+        focus: "學習 if...else if...else 多重條件分支與邏輯運算子 (&&, ||)，並根據判斷結果動態切換 CSS 狀態顏色。",
+        concepts: ["if / else if / else", "比較運算子 >= <", "邏輯運算子 ||", "動態切換 CSS 類別"],
+        challengeTask: "請完成範圍防呆檢查（邏輯或 ||）以及多重條件判斷（else if）與 gradeBox.className 樣式切換。",
+        challengeHint: "提示：score < 0 || score > 100 代表超出有效範圍；第二層條件用 else if (score >= 80)。",
+        html: `<div class="panel">
+  <h3>📊 學期成績等第評量系統</h3>
+  <p>請輸入分數 (0 ~ 100)：</p>
+  <div class="input-group">
+    <input type="number" id="scoreInput" value="85" min="0" max="100" />
+    <button id="checkBtn">判斷等第</button>
+  </div>
+  <div id="gradeBox" class="grade-box pass">等第：A（表現優異！）</div>
+</div>`,
+        css: `body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #f8fafc;
+  padding: 20px;
+}
+.panel {
+  max-width: 360px;
+  margin: auto;
+  background: #fff;
+  padding: 22px;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+  text-align: center;
+}
+.input-group { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; }
+input {
+  width: 110px;
+  padding: 8px;
+  font-size: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  text-align: center;
+}
+button {
+  padding: 8px 16px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.grade-box { padding: 14px; border-radius: 10px; font-weight: bold; font-size: 16px; transition: all 0.25s; }
+.pass { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.warn { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+.fail { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }`,
+        js: `const checkBtn = document.getElementById("checkBtn");
+const scoreInput = document.getElementById("scoreInput");
+const gradeBox = document.getElementById("gradeBox");
+
+checkBtn.addEventListener("click", () => {
+  const score = Number(scoreInput.value);
+
+  if (isNaN(score) || score < 0 || score > 100) {
+    gradeBox.className = "grade-box fail";
+    gradeBox.textContent = "⚠️ 請輸入 0 到 100 之間的有效分數！";
+    console.warn("輸入分數超出合理範圍：", score);
+    return;
+  }
+
+  if (score >= 90) {
+    gradeBox.className = "grade-box pass";
+    gradeBox.textContent = \`分數 \${score} → 等第 A+（頂尖表現！）\`;
+  } else if (score >= 80) {
+    gradeBox.className = "grade-box pass";
+    gradeBox.textContent = \`分數 \${score} → 等第 A（表現優異！）\`;
+  } else if (score >= 60) {
+    gradeBox.className = "grade-box warn";
+    gradeBox.textContent = \`分數 \${score} → 等第 B（及格過關，繼續加油）\`;
+  } else {
+    gradeBox.className = "grade-box fail";
+    gradeBox.textContent = \`分數 \${score} → 等第 C（未達 60 分，需補考）\`;
+  }
+});`,
+        dndTemplate: `const checkBtn = document.getElementById("checkBtn");
+const scoreInput = document.getElementById("scoreInput");
+const gradeBox = document.getElementById("gradeBox");
+
+checkBtn.addEventListener("click", () => {
+  const score = Number(scoreInput.value);
+
+  if (isNaN(score) {{0}} score < 0 || score > 100) {
+    {{1}}.{{2}} = "grade-box fail";
+    gradeBox.textContent = "⚠️ 請輸入 0 到 100 之間的有效分數！";
+    return;
+  }
+
+  {{3}} (score >= 90) {
+    gradeBox.className = "grade-box pass";
+    gradeBox.textContent = \`分數 \${score} → 等第 A+（頂尖表現！）\`;
+  } {{4}} (score >= 80) {
+    gradeBox.className = "grade-box pass";
+    gradeBox.textContent = \`分數 \${score} → 等第 A（表現優異！）\`;
+  } else if (score >= 60) {
+    gradeBox.className = "grade-box warn";
+    gradeBox.textContent = \`分數 \${score} → 等第 B（及格過關）\`;
+  } {{5}} {
+    gradeBox.className = "grade-box fail";
+    gradeBox.textContent = \`分數 \${score} → 等第 C（需補考）\`;
+  }
+});`,
+        dndBlanks: ["||", "gradeBox", "className", "if", "else if", "else"],
+        dndDistractors: ["&&", "style", "switch"]
+      },
+      {
+        id: 5,
+        category: "flow",
+        tag: "迴圈演練",
+        title: "5. for 與 while 迴圈：九九乘法與累加",
+        focus: "透過 for 迴圈重複產生 HTML 標籤（結合 CSS Grid 排版），並比較 while 迴圈累加計算的執行過程。",
+        concepts: ["for (let i=1; i<=n; i++)", "while 條件迴圈", "字串累加組裝 HTML", "CSS Grid 自動排欄"],
+        challengeTask: "請完成 for 迴圈的條件設定、gridBox.innerHTML 畫面渲染，以及 while 迴圈累加計算。",
+        challengeHint: "提示：for 迴圈從 i = 1 跑到 i <= 9；while (i <= n) 裡面用 total += i 累加。",
+        html: `<div class="wrap">
+  <h3>🔁 迴圈實戰：動態生成乘法表</h3>
+  <div class="controls">
+    <label>選擇乘數 (2~9)：</label>
+    <input type="number" id="baseNum" value="7" min="1" max="12" />
+    <button id="genBtn">for 迴圈生成</button>
+    <button id="sumBtn" class="secondary">while 計算 1~N 總和</button>
+  </div>
+  <div id="gridBox" class="grid"></div>
+</div>`,
+        css: `body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  padding: 16px;
+  background: #f1f5f9;
+}
+.wrap { max-width: 440px; margin: auto; background: #fff; padding: 18px; border-radius: 12px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+input { width: 60px; padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px; }
+button {
+  padding: 7px 12px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+button.secondary { background: #8b5cf6; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cell {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+  font-weight: bold;
+  color: #1e3a8a;
+}`,
+        js: `const gridBox = document.getElementById("gridBox");
+const baseInput = document.getElementById("baseNum");
+
+function renderTable() {
+  const base = Number(baseInput.value) || 7;
+  let htmlStr = "";
+
+  for (let i = 1; i <= 9; i++) {
+    htmlStr += \`<div class="cell">\${base} × \${i} = \${base * i}</div>\`;
+  }
+
+  gridBox.innerHTML = htmlStr;
+  console.log(\`for 迴圈已生成 \${base} 的九九乘法卡片（共 9 筆）\`);
+}
+
+document.getElementById("sumBtn").addEventListener("click", () => {
+  const n = Number(baseInput.value) || 7;
+  let i = 1;
+  let total = 0;
+
+  while (i <= n) {
+    total += i;
+    i++;
+  }
+
+  console.log(\`while 迴圈結果：1 + 2 + ... + \${n} = \${total}\`);
+  alert(\`1 加到 \${n} 的總和為：\${total}\`);
+});
+
+document.getElementById("genBtn").addEventListener("click", renderTable);
+renderTable();`,
+        dndTemplate: `const gridBox = document.getElementById("gridBox");
+const baseInput = document.getElementById("baseNum");
+
+function renderTable() {
+  const base = Number(baseInput.value) || 7;
+  let htmlStr = "";
+
+  {{0}} (let i = 1; i <= 9; {{1}}) {
+    htmlStr += \`<div class="cell">\${base} × \${i} = \${base * i}</div>\`;
+  }
+
+  {{2}}.{{3}} = htmlStr;
+}
+
+document.getElementById("sumBtn").addEventListener("click", () => {
+  const n = Number(baseInput.value) || 7;
+  let i = 1;
+  let total = 0;
+
+  {{4}} (i <= n) {
+    total {{5}} i;
+    i++;
+  }
+
+  alert(\`1 加到 \${n} 的總和為：\${total}\`);
+});
+
+document.getElementById("genBtn").addEventListener("click", renderTable);
+renderTable();`,
+        dndBlanks: ["for", "i++", "gridBox", "innerHTML", "while", "+="],
+        dndDistractors: ["i--", "textContent", "-="]
+      },
+      {
+        id: 6,
+        category: "funcdata",
+        tag: "函式與箭頭",
+        title: "6. 函式與箭頭函式 (Function vs Arrow Function =>)",
+        focus: "對比傳統 function 宣告與 ES6 箭頭函式 (Arrow Function =>) 的簡潔寫法，練習參數傳遞、return 回傳值與單行隱式回傳。",
+        concepts: ["function 傳統函式", "(a, b) => a * b 箭頭函式", "參數與 return", "單參數省略括號"],
+        challengeTask: "請完成傳統函式 calcTotal 與三種箭頭函式寫法（單參數、雙參數單行回傳、事件回呼箭頭函式）。",
+        challengeHint: "提示：箭頭函式使用 => 符號；單行不加大括號時會自動回傳結果，例如 (price, qty) => price * qty。",
+        html: `<div class="shop-card">
+  <h3>🏹 箭頭函式實戰：購物車折扣試算</h3>
+  <div class="row">
+    <label>商品單價：</label>
+    <input type="number" id="unitPrice" value="250" />
+  </div>
+  <div class="row">
+    <label>購買數量：</label>
+    <input type="number" id="qtyInput" value="3" />
+  </div>
+  <div class="row">
+    <label>會員折扣：</label>
+    <select id="discountSelect">
+      <option value="1">無折扣 (原價)</option>
+      <option value="0.9" selected>VIP 9 折 (0.9)</option>
+      <option value="0.8">週年慶 8 折 (0.8)</option>
+    </select>
+  </div>
+  <button id="calcOrderBtn">計算應付金額</button>
+  <div id="orderSummary" class="summary">點擊按鈕比較傳統函式與箭頭函式</div>
+</div>`,
+        css: `body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #f1f5f9;
+  padding: 18px;
+}
+.shop-card {
+  max-width: 400px;
+  margin: auto;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+input, select {
+  width: 160px;
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+button {
+  width: 100%;
+  padding: 10px;
+  background: #8b5cf6;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 4px;
+}
+.summary {
+  margin-top: 12px;
+  padding: 12px;
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.65;
+}`,
+        js: `// 1. 傳統函式寫法 (Function Declaration)
+function calcSubtotal(price, qty) {
+  return price * qty;
+}
+
+// 2. 箭頭函式：雙參數 + 單行隱式回傳 (省略大括號與 return)
+const applyDiscount = (amount, rate) => Math.round(amount * rate);
+
+// 3. 箭頭函式：單一參數可省略小括號
+const formatTWD = money => \`NT$ \${money.toLocaleString()} 元\`;
+
+// 4. 箭頭函式作為事件監聽器的回呼函式 (Callback)
+document.getElementById("calcOrderBtn").addEventListener("click", () => {
+  const price = Number(document.getElementById("unitPrice").value) || 0;
+  const qty = Number(document.getElementById("qtyInput").value) || 0;
+  const rate = Number(document.getElementById("discountSelect").value);
+
+  const subtotal = calcSubtotal(price, qty);
+  const finalPrice = applyDiscount(subtotal, rate);
+
+  document.getElementById("orderSummary").innerHTML = \`
+    原價小計：\${formatTWD(subtotal)}<br>
+    折扣後應付：<strong>\${formatTWD(finalPrice)}</strong>
+  \`;
+  console.log("箭頭函式計算完成：", { subtotal, rate, finalPrice });
+});`,
+        dndTemplate: `// 1. 傳統函式宣告與回傳值
+{{0}} calcSubtotal(price, qty) {
+  {{1}} price * qty;
+}
+
+// 2. 箭頭函式：雙參數 + 單行隱式回傳
+const applyDiscount = (amount, rate) {{2}} Math.round(amount * rate);
+
+// 3. 箭頭函式：單參數省略括號
+const formatTWD = money {{3}} \`NT$ \${money.toLocaleString()} 元\`;
+
+// 4. 事件監聽器搭配箭頭函式
+document.getElementById("calcOrderBtn").addEventListener("click", () {{4}} {
+  const price = Number(document.getElementById("unitPrice").value) || 0;
+  const qty = Number(document.getElementById("qtyInput").value) || 0;
+  const rate = Number(document.getElementById("discountSelect").value);
+
+  const subtotal = calcSubtotal(price, qty);
+  const finalPrice = {{5}}(subtotal, rate);
+
+  document.getElementById("orderSummary").innerHTML = \`
+    原價小計：\${formatTWD(subtotal)}<br>
+    折扣後應付：<strong>\${formatTWD(finalPrice)}</strong>
+  \`;
+});`,
+        dndBlanks: ["function", "return", "=>", "=>", "=>", "applyDiscount"],
+        dndDistractors: ["def", "->", "calcSubtotal"]
+      },
+      {
+        id: 7,
+        category: "funcdata",
+        tag: "陣列與物件",
+        title: "7. 陣列 (Array) 與物件 (Object) 結合箭頭函式",
+        focus: "學習用物件 `{ key: value }` 描述單筆資料、用陣列 `[...]` 儲存多筆清單，並搭配 `filter` 與 `map` 箭頭函式動態渲染畫面。",
+        concepts: ["物件屬性 item.name", "陣列 array.filter()", "array.map().join('')", "箭頭函式處理資料"],
+        challengeTask: "請完成陣列篩選 (filter)、陣列轉換 (map) 與物件屬性讀取（course.title 與 course.hours）。",
+        challengeHint: "提示：讀取物件屬性時，物件名稱在左、屬性名稱在右，例如 course . title 與 course . hours。",
+        html: `<div class="course-box">
+  <h3>📦 課程資料清單 (Array + Object)</h3>
+  <div class="filter-bar">
+    <button id="allCoursesBtn" class="active">全部課程</button>
+    <button id="webOnlyBtn">只看前端網頁類</button>
+  </div>
+  <div id="courseList" class="list"></div>
+</div>`,
+        css: `body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #f1f5f9;
+  padding: 18px;
+}
+.course-box {
+  max-width: 420px;
+  margin: auto;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+.filter-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+button {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  font-weight: bold;
+  cursor: pointer;
+}
+button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+.item-card {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}`,
+        js: `// 陣列中存放多個課程物件
+const courses = [
+  { title: "HTML5 網頁結構", tag: "web", hours: 6 },
+  { title: "CSS3 版面與動畫", tag: "web", hours: 8 },
+  { title: "JavaScript 核心語法", tag: "web", hours: 12 },
+  { title: "Python 資料分析", tag: "data", hours: 10 }
+];
+
+const courseList = document.getElementById("courseList");
+
+function renderCourses(list) {
+  // 使用 map + 箭頭函式將每個物件轉成 HTML 字串
+  courseList.innerHTML = list
+    .map(course => \`
+      <div class="item-card">
+        <span>📘 \${course.title}</span>
+        <strong>\${course.hours} 小時</strong>
+      </div>
+    \`)
+    .join("");
+  console.log("目前已渲染課程筆數：", list.length);
+}
+
+document.getElementById("allCoursesBtn").addEventListener("click", () => {
+  renderCourses(courses);
+});
+
+document.getElementById("webOnlyBtn").addEventListener("click", () => {
+  // 使用 filter + 箭頭函式篩選 tag 為 "web" 的物件
+  const webCourses = courses.filter(c => c.tag === "web");
+  renderCourses(webCourses);
+});
+
+renderCourses(courses);`,
+        dndTemplate: `const courses = [
+  { title: "HTML5 網頁結構", tag: "web", hours: 6 },
+  { title: "CSS3 版面與動畫", tag: "web", hours: 8 },
+  { title: "JavaScript 核心語法", tag: "web", hours: 12 },
+  { title: "Python 資料分析", tag: "data", hours: 10 }
+];
+
+const courseList = document.getElementById("courseList");
+
+function renderCourses(list) {
+  courseList.innerHTML = list
+    .{{0}}(course => \`
+      <div class="item-card">
+        <span>📘 \${{{1}}.{{2}}}</span>
+        <strong>\${course.{{3}}} 小時</strong>
+      </div>
+    \`)
+    .join("");
+}
+
+document.getElementById("webOnlyBtn").addEventListener("click", () => {
+  const webCourses = courses.{{4}}(c => {{5}}.tag === "web");
+  renderCourses(webCourses);
+});
+
+renderCourses(courses);`,
+        dndBlanks: ["map", "course", "title", "hours", "filter", "c"],
+        dndDistractors: ["forEach", "courses", "tag"]
+      },
+      {
+        id: 8,
+        category: "dombom",
+        tag: "DOM核心",
+        title: "8. DOM 最常用方法：選取、改內容與樣式切換",
+        focus: "掌握 DOM 操控網頁元素的四大核心：querySelector 選取元素、textContent 修改內容、style 與 classList 切換 CSS 外觀。",
+        concepts: ["querySelector()", "querySelectorAll()", "classList.toggle()", "element.style"],
+        challengeTask: "請完成 DOM 選取與樣式操作：注意 cardTitle.style.color 與 cardBox.classList.toggle 的物件與屬性拆分！",
+        challengeHint: "提示：cardBox . classList . toggle('dark-mode') 可切換卡片深色模式。",
+        html: `<div id="cardBox" class="demo-card">
+  <h3 id="cardTitle">🎨 DOM 操控實驗室</h3>
+  <p class="desc">JavaScript 可以透過 DOM 隨時改變 HTML 的文字與 CSS 樣式！</p>
+  <ul class="tag-list">
+    <li class="item">HTML 結構</li>
+    <li class="item">CSS 樣式</li>
+    <li class="item">JS 行為</li>
+  </ul>
+  <div class="btn-group">
+    <button id="textBtn">1. 修改標題文字</button>
+    <button id="themeToggleBtn">2. 切換深色卡片 (classList)</button>
+    <button id="highlightBtn">3. 批次標記清單 (querySelectorAll)</button>
+  </div>
+</div>`,
+        css: `body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  padding: 18px;
+  background: #f1f5f9;
+}
+.demo-card {
+  max-width: 420px;
+  margin: auto;
+  background: #ffffff;
+  color: #1e293b;
+  padding: 22px;
+  border-radius: 14px;
+  border: 2px solid #cbd5e1;
+  transition: all 0.3s ease;
+}
+.demo-card.dark-mode {
+  background: #1e293b;
+  color: #f8fafc;
+  border-color: #38bdf8;
+}
+.tag-list { display: flex; gap: 8px; list-style: none; padding: 0; }
+.item {
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: bold;
+}
+.item.active-tag { background: #f59e0b; color: #ffffff; }
+.btn-group { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+button {
+  padding: 9px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}`,
+        js: `const cardBox = document.querySelector("#cardBox");
+const cardTitle = document.querySelector("#cardTitle");
+
+document.querySelector("#textBtn").addEventListener("click", () => {
+  cardTitle.textContent = "✨ 標題已被 DOM 動態更新！";
+  cardTitle.style.color = "#0ea5e9";
+  console.log("已修改 textContent 與 style.color");
+});
+
+document.querySelector("#themeToggleBtn").addEventListener("click", () => {
+  const isDark = cardBox.classList.toggle("dark-mode");
+  console.log("classList.toggle('dark-mode') 目前狀態：", isDark);
+});
+
+document.querySelector("#highlightBtn").addEventListener("click", () => {
+  const items = document.querySelectorAll(".tag-list .item");
+  items.forEach((el, index) => {
+    el.classList.toggle("active-tag");
+    console.log(\`第 \${index + 1} 個項目：\${el.textContent}\`);
+  });
+});`,
+        dndTemplate: `const cardBox = document.{{0}}("#cardBox");
+const cardTitle = document.querySelector("#cardTitle");
+
+document.querySelector("#textBtn").addEventListener("click", () => {
+  cardTitle.textContent = "✨ 標題已被 DOM 動態更新！";
+  cardTitle.{{1}}.{{2}} = "#0ea5e9";
+});
+
+document.querySelector("#themeToggleBtn").addEventListener("click", () => {
+  const isDark = {{3}}.{{4}}.toggle("dark-mode");
+  console.log("深色模式狀態：", isDark);
+});
+
+document.querySelector("#highlightBtn").addEventListener("click", () => {
+  const items = document.{{5}}(".tag-list .item");
+  items.forEach(el => el.classList.toggle("active-tag"));
+});`,
+        dndBlanks: ["querySelector", "style", "color", "cardBox", "classList", "querySelectorAll"],
+        dndDistractors: ["getElementById", "backgroundColor", "cardTitle"]
+      },
+      {
+        id: 9,
+        category: "dombom",
+        tag: "DOM進階",
+        title: "9. DOM 動態建立節點：互動待辦清單",
+        focus: "整合 createElement() 動態建立新 HTML 元素、appendChild() 加入畫面，以及 remove() 刪除節點。",
+        concepts: ["document.createElement()", "appendChild()", "element.remove()", "鍵盤 Enter 事件"],
+        challengeTask: "請完成動態新增與刪除節點的物件方法呼叫：document.createElement、li.remove 與 list.appendChild。",
+        challengeHint: "提示：建立元素呼叫 document . createElement('li')；移除自身呼叫 li . remove()。",
+        html: `<div class="todo-app">
+  <h3>📝 動態待辦事項清單 (DOM 增刪)</h3>
+  <div class="add-row">
+    <input type="text" id="todoInput" placeholder="輸入新任務，按新增或 Enter..." />
+    <button id="addBtn">新增</button>
+  </div>
+  <ul id="todoList"></ul>
+</div>`,
+        css: `body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #f1f5f9;
+  padding: 18px;
+}
+.todo-app {
+  max-width: 400px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+.add-row { display: flex; gap: 8px; }
+input { flex: 1; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+#addBtn {
+  background: #10b981;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+ul { list-style: none; padding: 0; margin-top: 14px; }
+li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+li.done span { text-decoration: line-through; color: #94a3b8; }
+.del-btn {
+  background: #ef4444;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 9px;
+  cursor: pointer;
+  font-size: 12px;
+}`,
+        js: `const input = document.getElementById("todoInput");
+const addBtn = document.getElementById("addBtn");
+const list = document.getElementById("todoList");
+
+function addTask(text) {
+  if (!text.trim()) return;
+
+  const li = document.createElement("li");
+  const span = document.createElement("span");
+  span.textContent = text;
+  span.style.cursor = "pointer";
+
+  span.addEventListener("click", () => {
+    li.classList.toggle("done");
+  });
+
+  const delBtn = document.createElement("button");
+  delBtn.textContent = "刪除";
+  delBtn.className = "del-btn";
+  delBtn.addEventListener("click", () => {
+    li.remove();
+    console.log("已移除任務：", text);
+  });
+
+  li.appendChild(span);
+  li.appendChild(delBtn);
+  list.appendChild(li);
+  console.log("已新增任務：", text);
+}
+
+addBtn.addEventListener("click", () => {
+  addTask(input.value);
+  input.value = "";
+});
+
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    addTask(input.value);
+    input.value = "";
+  }
+});
+
+addTask("複習 HTML 與 CSS 盒模型");
+addTask("練習 DOM createElement 語法");`,
+        dndTemplate: `const input = document.getElementById("todoInput");
+const addBtn = document.getElementById("addBtn");
+const list = document.getElementById("todoList");
+
+function addTask(text) {
+  if (!text.trim()) return;
+
+  const li = {{0}}.{{1}}("li");
+  const span = document.createElement("span");
+  span.textContent = text;
+
+  const delBtn = document.createElement("button");
+  delBtn.textContent = "刪除";
+  delBtn.className = "del-btn";
+  delBtn.addEventListener("click", () => {
+    {{2}}.{{3}}();
+  });
+
+  li.appendChild(span);
+  li.appendChild(delBtn);
+  {{4}}.{{5}}(li);
+}
+
+addBtn.addEventListener("click", () => {
+  addTask(input.value);
+  input.value = "";
+});
+
+addTask("練習 DOM createElement 語法");`,
+        dndBlanks: ["document", "createElement", "li", "remove", "list", "appendChild"],
+        dndDistractors: ["window", "delete", "span"]
+      },
+      {
+        id: 10,
+        category: "dombom",
+        tag: "BOM視窗",
+        title: "10. BOM 瀏覽器物件模型：視窗資訊與對話框",
+        focus: "認識 BOM (Browser Object Model) 的核心 window 物件：取得視窗寬高、瀏覽器語系 (navigator)，以及 prompt / confirm 對話框。",
+        concepts: ["window.innerWidth / innerHeight", "navigator.language", "window.prompt()", "window.confirm()"],
+        challengeTask: "請完成 BOM 物件與屬性的組合：window.innerWidth、navigator.language 與 window.prompt。",
+        challengeHint: "提示：視窗寬度為 window . innerWidth；語系為 navigator . language。",
+        html: `<div class="bom-card">
+  <h3>🌐 BOM 瀏覽器環境偵測器</h3>
+  <div id="bomInfo" class="info-box">載入中...</div>
+  <div class="actions">
+    <button id="refreshBtn">🔄 重新讀取視窗大小</button>
+    <button id="promptBtn" class="purple">💬 prompt 輸入互動</button>
+    <button id="confirmBtn" class="amber">❓ confirm 確認視窗</button>
+  </div>
+</div>`,
+        css: `body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #f1f5f9;
+  padding: 18px;
+}
+.bom-card {
+  max-width: 420px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+.info-box {
+  background: #0f172a;
+  color: #38bdf8;
+  padding: 14px;
+  border-radius: 10px;
+  font-family: Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+.actions { display: flex; flex-direction: column; gap: 8px; }
+button {
+  padding: 9px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+button.purple { background: #8b5cf6; }
+button.amber { background: #d97706; }`,
+        js: `const bomInfo = document.getElementById("bomInfo");
+
+function updateBOM() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const lang = navigator.language;
+  const online = navigator.onLine ? "連線中 🟢" : "離線 🔴";
+
+  bomInfo.innerHTML = \`
+    視窗可視寬度 (window.innerWidth)：\${w} px<br>
+    視窗可視高度 (window.innerHeight)：\${h} px<br>
+    瀏覽器語系 (navigator.language)：\${lang}<br>
+    網路連線狀態 (navigator.onLine)：\${online}
+  \`;
+  console.log(\`BOM 視窗尺寸：\${w} x \${h}\`);
+}
+
+window.addEventListener("resize", updateBOM);
+document.getElementById("refreshBtn").addEventListener("click", updateBOM);
+
+document.getElementById("promptBtn").addEventListener("click", () => {
+  const nickname = window.prompt("請輸入你的暱稱：", "前端小尖兵");
+  if (nickname !== null && nickname.trim() !== "") {
+    alert(\`歡迎你，\${nickname}！\`);
+    console.log("prompt 輸入結果：", nickname);
+  }
+});
+
+document.getElementById("confirmBtn").addEventListener("click", () => {
+  const ok = window.confirm("你確定要重設頁面計數嗎？");
+  console.log("confirm 選擇結果：", ok);
+});
+
+updateBOM();`,
+        dndTemplate: `const bomInfo = document.getElementById("bomInfo");
+
+function updateBOM() {
+  const w = {{0}}.{{1}};
+  const h = window.innerHeight;
+  const lang = {{2}}.{{3}};
+
+  bomInfo.innerHTML = \`
+    視窗可視寬度：\${w} px<br>
+    視窗可視高度：\${h} px<br>
+    瀏覽器語系：\${lang}
+  \`;
+}
+
+window.addEventListener("resize", updateBOM);
+document.getElementById("refreshBtn").addEventListener("click", updateBOM);
+
+document.getElementById("promptBtn").addEventListener("click", () => {
+  const nickname = {{4}}.{{5}}("請輸入你的暱稱：", "前端小尖兵");
+  if (nickname !== null && nickname.trim() !== "") {
+    alert(\`歡迎你，\${nickname}！\`);
+  }
+});
+
+updateBOM();`,
+        dndBlanks: ["window", "innerWidth", "navigator", "language", "window", "prompt"],
+        dndDistractors: ["document", "screenWidth", "confirm"]
+      },
+      {
+        id: 11,
+        category: "dombom",
+        tag: "BOM計時器",
+        title: "11. BOM 計時器與本地儲存 (setInterval + localStorage)",
+        focus: "運用 BOM 最實用的 setInterval / clearInterval 製作倒數計時器，並使用 localStorage 在瀏覽器保存資料。",
+        concepts: ["setInterval()", "clearInterval()", "localStorage.setItem()", "localStorage.getItem()"],
+        challengeTask: "請完成計時器啟動 window.setInterval、清除計時器 clearInterval，以及本地儲存 localStorage.setItem。",
+        challengeHint: "提示：啟動計時器呼叫 window . setInterval；寫入本地儲存呼叫 localStorage . setItem。",
+        html: `<div class="timer-card">
+  <h3>⏱️ 專注倒數計時器 (BOM 綜合應用)</h3>
+  <div class="display" id="timeDisplay">10 秒</div>
+  <div class="btn-row">
+    <button id="startBtn" class="green">▶ 開始倒數</button>
+    <button id="stopBtn" class="red">⏸ 暫停</button>
+    <button id="resetTimerBtn">↺ 重設 10 秒</button>
+  </div>
+  <div class="storage-box">
+    <p>累計完成次數 (存入 localStorage)：<strong id="doneCount">0</strong> 次</p>
+    <button id="clearStorageBtn" class="small">清除儲存紀錄</button>
+  </div>
+</div>`,
+        css: `body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #f1f5f9;
+  padding: 18px;
+}
+.timer-card {
+  max-width: 380px;
+  margin: auto;
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+.display { font-size: 38px; font-weight: bold; color: #2563eb; margin: 14px 0; font-family: Consolas, monospace; }
+.btn-row { display: flex; gap: 8px; justify-content: center; }
+button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: #64748b;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+button.green { background: #10b981; }
+button.red { background: #ef4444; }
+.storage-box { margin-top: 18px; padding-top: 12px; border-top: 1px dashed #cbd5e1; font-size: 14px; }
+button.small { padding: 5px 10px; font-size: 12px; background: #475569; }`,
+        js: `let seconds = 10;
+let timerId = null;
+
+const timeDisplay = document.getElementById("timeDisplay");
+const doneCountEl = document.getElementById("doneCount");
+
+let completed = Number(localStorage.getItem("sandbox_timer_done")) || 0;
+doneCountEl.textContent = completed;
+
+document.getElementById("startBtn").addEventListener("click", () => {
+  if (timerId !== null) return;
+
+  timerId = window.setInterval(() => {
+    seconds--;
+    timeDisplay.textContent = seconds + " 秒";
+    console.log("剩餘秒數：", seconds);
+
+    if (seconds <= 0) {
+      clearInterval(timerId);
+      timerId = null;
+      completed++;
+      localStorage.setItem("sandbox_timer_done", completed);
+      doneCountEl.textContent = completed;
+      alert("🎉 時間到！已完成一次專注練習！");
+    }
+  }, 1000);
+});
+
+document.getElementById("stopBtn").addEventListener("click", () => {
+  clearInterval(timerId);
+  timerId = null;
+  console.log("計時器已暫停");
+});
+
+document.getElementById("resetTimerBtn").addEventListener("click", () => {
+  clearInterval(timerId);
+  timerId = null;
+  seconds = 10;
+  timeDisplay.textContent = seconds + " 秒";
+});
+
+document.getElementById("clearStorageBtn").addEventListener("click", () => {
+  localStorage.removeItem("sandbox_timer_done");
+  completed = 0;
+  doneCountEl.textContent = 0;
+});`,
+        dndTemplate: `let seconds = 10;
+let timerId = null;
+
+const timeDisplay = document.getElementById("timeDisplay");
+const doneCountEl = document.getElementById("doneCount");
+let completed = Number(localStorage.getItem("sandbox_timer_done")) || 0;
+doneCountEl.textContent = completed;
+
+document.getElementById("startBtn").addEventListener("click", () => {
+  if (timerId !== null) return;
+
+  timerId = {{0}}.{{1}}(() => {
+    seconds--;
+    timeDisplay.textContent = seconds + " 秒";
+
+    if (seconds <= 0) {
+      {{2}}(timerId);
+      timerId = null;
+      completed++;
+      {{3}}.{{4}}("sandbox_timer_done", completed);
+      doneCountEl.textContent = completed;
+    }
+  }, 1000);
+});
+
+document.getElementById("stopBtn").addEventListener("click", () => {
+  {{5}}(timerId);
+  timerId = null;
+});`,
+        dndBlanks: ["window", "setInterval", "clearInterval", "localStorage", "setItem", "clearInterval"],
+        dndDistractors: ["setTimeout", "sessionStorage", "getItem"]
+      },
+      {
+        id: 12,
+        category: "funcdata",
+        tag: "綜合專題",
+        title: "12. 三劍客綜合實戰：表單驗證與即時字數統計",
+        focus: "整合 input 即時監聽事件、字串 length 屬性、箭頭函式驗證規則與 DOM 動態狀態回饋，完成完整的互動註冊表單。",
+        concepts: ["input 即時監聽", "str.trim().length", "箭頭函式驗證", "button.disabled 控制"],
+        challengeTask: "請完成即時字數讀取（val.length）、條件驗證與送出按鈕的 disabled 屬性控制。",
+        challengeHint: "提示：讀取字串長度為 val . length；啟用按鈕需設定 submitBtn . disabled = false。",
+        html: `<div class="form-card">
+  <h3>🛡️ 會員註冊即時驗證表單</h3>
+  <label>設定使用者帳號（需 4 ~ 12 字）：</label>
+  <input type="text" id="userInput" placeholder="請輸入英文或數字帳號..." />
+  <div class="meta-row">
+    <span id="statusMsg" class="msg">等待輸入中...</span>
+    <span id="charCount">0 / 12 字</span>
+  </div>
+  <button id="submitBtn" disabled>確認送出註冊</button>
+</div>`,
+        css: `body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #f1f5f9;
+  padding: 18px;
+}
+.form-card {
+  max-width: 400px;
+  margin: auto;
+  background: #ffffff;
+  padding: 22px;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 8px; }
+input {
+  width: 100%;
+  padding: 10px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+}
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin: 8px 0 14px;
+}
+.msg { color: #64748b; }
+.msg.ok { color: #059669; font-weight: bold; }
+.msg.err { color: #dc2626; font-weight: bold; }
+button {
+  width: 100%;
+  padding: 10px;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}`,
+        js: `const userInput = document.getElementById("userInput");
+const statusMsg = document.getElementById("statusMsg");
+const charCount = document.getElementById("charCount");
+const submitBtn = document.getElementById("submitBtn");
+
+// 箭頭函式檢查長度是否介於 4 ~ 12 字
+const isValidLength = len => len >= 4 && len <= 12;
+
+userInput.addEventListener("input", () => {
+  const val = userInput.value.trim();
+  const len = val.length;
+  charCount.textContent = \`\${len} / 12 字\`;
+
+  if (isValidLength(len)) {
+    statusMsg.textContent = "✅ 帳號格式符合規定";
+    statusMsg.className = "msg ok";
+    submitBtn.disabled = false;
+  } else {
+    statusMsg.textContent = "❌ 長度需介於 4 到 12 字之間";
+    statusMsg.className = "msg err";
+    submitBtn.disabled = true;
+  }
+});
+
+submitBtn.addEventListener("click", () => {
+  alert(\`🎉 註冊成功！歡迎帳號：\${userInput.value.trim()}\`);
+  console.log("表單驗證通過並送出：", userInput.value.trim());
+});`,
+        dndTemplate: `const userInput = document.getElementById("userInput");
+const statusMsg = document.getElementById("statusMsg");
+const charCount = document.getElementById("charCount");
+const submitBtn = document.getElementById("submitBtn");
+
+const isValidLength = len {{0}} len >= 4 && len <= 12;
+
+userInput.addEventListener("input", () => {
+  const val = userInput.value.trim();
+  const len = {{1}}.{{2}};
+  charCount.textContent = \`\${len} / 12 字\`;
+
+  if (isValidLength(len)) {
+    statusMsg.textContent = "✅ 帳號格式符合規定";
+    statusMsg.className = "msg ok";
+    {{3}}.{{4}} = false;
+  } else {
+    statusMsg.textContent = "❌ 長度需介於 4 到 12 字之間";
+    statusMsg.className = "msg err";
+    submitBtn.disabled = {{5}};
+  }
+});`,
+        dndBlanks: ["=>", "val", "length", "submitBtn", "disabled", "true"],
+        dndDistractors: ["size", "enabled", "false"]
+      }
+    ];
+
+    // =========================================================
+    // 沙盒狀態與 DOM 參考
+    // =========================================================
+    let currentLessonIndex = 0;
+    let currentTab = "html";
+    let currentCategory = "all";
+    let isChallengeMode = false;
+    let autoRunTimer = null;
+    let logCounter = 0;
+
+    // 拖拉狀態：slotValues[slotIndex] = chipId (或 null)
+    let slotValues = [];
+    let currentPool = []; // [{ id, text }]
+
+    const unitButtonsEl = document.getElementById("unitButtons");
+    const categoryFiltersEl = document.getElementById("categoryFilters");
+    const focusBadgeEl = document.getElementById("focusBadge");
+    const focusDescEl = document.getElementById("focusDesc");
+    const focusConceptsEl = document.getElementById("focusConcepts");
+
+    const demoModeBtn = document.getElementById("demoModeBtn");
+    const challengeModeBtn = document.getElementById("challengeModeBtn");
+    const challengeBannerEl = document.getElementById("challengeBanner");
+    const challengeTaskEl = document.getElementById("challengeTask");
+    const challengeHintBoxEl = document.getElementById("challengeHintBox");
+    const checkDndBtn = document.getElementById("checkDndBtn");
+    const toggleHintBtn = document.getElementById("toggleHintBtn");
+    const revealSolutionBtn = document.getElementById("revealSolutionBtn");
+
+    const htmlCodeEl = document.getElementById("htmlCode");
+    const cssCodeEl = document.getElementById("cssCode");
+    const jsCodeEl = document.getElementById("jsCode");
+    const dndContainerEl = document.getElementById("dndContainer");
+    const dndCodeAreaEl = document.getElementById("dndCodeArea");
+    const dndChipsListEl = document.getElementById("dndChipsList");
+    const dndRatioInfoEl = document.getElementById("dndRatioInfo");
+
+    const previewFrame = document.getElementById("previewFrame");
+    const syncStatusEl = document.getElementById("syncStatus");
+    const consoleOutputEl = document.getElementById("consoleOutput");
+    const consoleCountEl = document.getElementById("consoleCount");
+    const autoRunCheck = document.getElementById("autoRunCheck");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 2300);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // =========================================================
+    // 拖拉挑戰引擎（1.5 倍積木選項池 + 物件.屬性 雙格拆分）
+    // =========================================================
+    function initDndChallenge(lesson) {
+      const blanks = lesson.dndBlanks;
+      const targetPoolCount = Math.round(blanks.length * 1.5); // 正確答案數目的 1.5 倍
+      const rawItems = [...blanks];
+
+      // 補入干擾選項直至達到 1.5 倍數量
+      const distractors = lesson.dndDistractors || [];
+      let dIdx = 0;
+      while (rawItems.length < targetPoolCount && dIdx < distractors.length) {
+        rawItems.push(distractors[dIdx++]);
+      }
+
+      // 洗牌打亂順序
+      const shuffled = rawItems
+        .map((text, idx) => ({ id: "chip_" + idx, text, sort: Math.random() }))
+        .sort((a, b) => a.sort - b.sort)
+        .map(({ id, text }) => ({ id, text }));
+
+      currentPool = shuffled;
+      slotValues = new Array(blanks.length).fill(null);
+
+      dndRatioInfoEl.textContent = `共 ${blanks.length} 格需填（提供 ${currentPool.length} 個選項 · 1.5倍）`;
+      renderDndBoard(lesson, false);
+    }
+
+    function renderDndBoard(lesson, showValidation = false) {
+      // 1. 渲染左側程式碼挖空區
+      const escapedTpl = escapeHtml(lesson.dndTemplate);
+      const renderedHtml = escapedTpl.replace(/\{\{(\d+)\}\}/g, (_, idxStr) => {
+        const idx = Number(idxStr);
+        const chipId = slotValues[idx];
+        const chipObj = currentPool.find((c) => c.id === chipId);
+        const label = chipObj ? escapeHtml(chipObj.text) : `空格 ${idx + 1}`;
+        let cls = "drop-slot";
+        if (chipObj) cls += " filled";
+        if (showValidation) {
+          const expected = lesson.dndBlanks[idx];
+          if (chipObj && chipObj.text === expected) cls += " correct";
+          else cls += " wrong";
+        }
+        return `<span class="${cls}" data-slot="${idx}" title="${chipObj ? "點擊退回此積木" : "請從右側拖拉積木至此"}">${label}</span>`;
+      });
+
+      dndCodeAreaEl.innerHTML = renderedHtml;
+
+      // 綁定插槽拖放與點擊退回事件
+      dndCodeAreaEl.querySelectorAll(".drop-slot").forEach((slotEl) => {
+        const slotIdx = Number(slotEl.dataset.slot);
+
+        slotEl.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          slotEl.classList.add("drag-over");
+        });
+
+        slotEl.addEventListener("dragleave", () => {
+          slotEl.classList.remove("drag-over");
+        });
+
+        slotEl.addEventListener("drop", (e) => {
+          e.preventDefault();
+          slotEl.classList.remove("drag-over");
+          const draggedChipId = e.dataTransfer.getData("text/plain");
+          if (!draggedChipId) return;
+
+          // 若該積木原本在別的插槽，先清空原插槽
+          const prevSlot = slotValues.indexOf(draggedChipId);
+          if (prevSlot !== -1) {
+            slotValues[prevSlot] = null;
+          }
+
+          slotValues[slotIdx] = draggedChipId;
+          renderDndBoard(lesson, false);
+          syncDndCodeToTextarea(lesson);
+        });
+
+        // 點擊已填入的插槽可退回積木
+        slotEl.addEventListener("click", () => {
+          if (slotValues[slotIdx] !== null) {
+            slotValues[slotIdx] = null;
+            renderDndBoard(lesson, false);
+            syncDndCodeToTextarea(lesson);
+          }
+        });
+      });
+
+      // 2. 渲染右側 1.5 倍積木選項池
+      dndChipsListEl.innerHTML = "";
+      currentPool.forEach((chip) => {
+        const isUsed = slotValues.includes(chip.id);
+        const chipEl = document.createElement("div");
+        chipEl.className = "drag-chip" + (isUsed ? " used" : "");
+        chipEl.textContent = chip.text;
+        chipEl.draggable = !isUsed;
+
+        if (!isUsed) {
+          chipEl.addEventListener("dragstart", (e) => {
+            e.dataTransfer.setData("text/plain", chip.id);
+          });
+        }
+        dndChipsListEl.appendChild(chipEl);
+      });
+    }
+
+    // 將目前拖拉組合的程式碼同步至 jsCode textarea（若全部填滿則自動執行預覽）
+    function syncDndCodeToTextarea(lesson) {
+      let allFilled = true;
+      const assembled = lesson.dndTemplate.replace(/\{\{(\d+)\}\}/g, (_, idxStr) => {
+        const idx = Number(idxStr);
+        const chipId = slotValues[idx];
+        const chipObj = currentPool.find((c) => c.id === chipId);
+        if (!chipObj) {
+          allFilled = false;
+          return "/* 未填 */";
+        }
+        return chipObj.text;
+      });
+
+      jsCodeEl.value = assembled;
+      if (allFilled && autoRunCheck.checked) {
+        runCode();
+      }
+    }
+
+    // 檢查拖拉作答並執行
+    checkDndBtn.addEventListener("click", () => {
+      const lesson = lessons[currentLessonIndex];
+      renderDndBoard(lesson, true);
+
+      let correctCount = 0;
+      lesson.dndBlanks.forEach((expected, idx) => {
+        const chipId = slotValues[idx];
+        const chipObj = currentPool.find((c) => c.id === chipId);
+        if (chipObj && chipObj.text === expected) correctCount++;
+      });
+
+      const total = lesson.dndBlanks.length;
+      if (correctCount === total) {
+        syncDndCodeToTextarea(lesson);
+        runCode();
+        showToast(`🎉 太棒了！全部 ${total} 個空格完全正確，已執行程式！`);
+      } else {
+        showToast(`🔍 目前答對 ${correctCount} / ${total} 格（紅色為錯誤或未填，點擊可退回重選）`);
+      }
+    });
+
+    // =========================================================
+    // 分頁、單元導覽與模式切換
+    // =========================================================
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+
+      htmlCodeEl.classList.toggle("hidden", currentTab !== "html");
+      cssCodeEl.classList.toggle("hidden", currentTab !== "css");
+
+      if (currentTab === "js") {
+        if (isChallengeMode) {
+          jsCodeEl.classList.add("hidden");
+          dndContainerEl.classList.remove("hidden");
+        } else {
+          dndContainerEl.classList.add("hidden");
+          jsCodeEl.classList.remove("hidden");
+        }
+      } else {
+        jsCodeEl.classList.add("hidden");
+        dndContainerEl.classList.add("hidden");
+      }
+    }
+
+    function renderUnitButtons() {
+      unitButtonsEl.innerHTML = "";
+      lessons.forEach((lesson, idx) => {
+        if (currentCategory !== "all" && lesson.category !== currentCategory) return;
+        const btn = document.createElement("button");
+        btn.className = "unit-btn" + (idx === currentLessonIndex ? " active" : "");
+        btn.innerHTML = `<span class="unit-tag">${lesson.tag}</span><span>${lesson.title}</span>`;
+        btn.addEventListener("click", () => loadLesson(idx));
+        unitButtonsEl.appendChild(btn);
+      });
+    }
+
+    function loadLesson(index) {
+      currentLessonIndex = index;
+      const lesson = lessons[index];
+      htmlCodeEl.value = lesson.html;
+      cssCodeEl.value = lesson.css;
+      jsCodeEl.value = lesson.js;
+
+      focusBadgeEl.textContent = `單元重點 · ${lesson.tag}`;
+      focusDescEl.textContent = lesson.focus;
+      focusConceptsEl.innerHTML = lesson.concepts
+        .map((c) => `<span class="concept-pill">${c}</span>`)
+        .join("");
+
+      challengeTaskEl.textContent = lesson.challengeTask;
+      challengeHintBoxEl.textContent = lesson.challengeHint;
+      challengeHintBoxEl.classList.add("hidden");
+      toggleHintBtn.textContent = "💡 顯示提示";
+
+      if (isChallengeMode) {
+        challengeBannerEl.classList.remove("hidden");
+        initDndChallenge(lesson);
+        switchTab("js");
+      } else {
+        challengeBannerEl.classList.add("hidden");
+        switchTab(currentTab);
+      }
+
+      renderUnitButtons();
+      clearConsole();
+      runCode();
+    }
+
+    demoModeBtn.addEventListener("click", () => {
+      if (!isChallengeMode) return;
+      isChallengeMode = false;
+      demoModeBtn.classList.add("active");
+      challengeModeBtn.classList.remove("challenge-active");
+      loadLesson(currentLessonIndex);
+      showToast("📖 已切換為「講解示範模式」（顯示完整程式碼）");
+    });
+
+    challengeModeBtn.addEventListener("click", () => {
+      if (isChallengeMode) return;
+      isChallengeMode = true;
+      challengeModeBtn.classList.add("challenge-active");
+      demoModeBtn.classList.remove("active");
+      loadLesson(currentLessonIndex);
+      showToast("🧩 已切換為「拖拉挑戰題模式」，請拖拉右側積木填空！");
+    });
+
+    toggleHintBtn.addEventListener("click", () => {
+      const isHidden = challengeHintBoxEl.classList.toggle("hidden");
+      toggleHintBtn.textContent = isHidden ? "💡 顯示提示" : "🙈 隱藏提示";
+    });
+
+    revealSolutionBtn.addEventListener("click", () => {
+      const lesson = lessons[currentLessonIndex];
+      // 自動把每個正確積木放入對應插槽
+      lesson.dndBlanks.forEach((expected, idx) => {
+        const matchChip = currentPool.find(
+          (c, cIdx) => c.text === expected && !slotValues.slice(0, idx).includes(c.id)
+        );
+        if (matchChip) slotValues[idx] = matchChip.id;
+      });
+      renderDndBoard(lesson, true);
+      jsCodeEl.value = lesson.js;
+      switchTab("js");
+      runCode();
+      showToast("🔑 已自動填入所有正確積木並執行程式！");
+    });
+
+    // =========================================================
+    // Console 與即時預覽執行引擎
+    // =========================================================
+    function appendLog(type, args) {
+      if (logCounter === 0) consoleOutputEl.innerHTML = "";
+      logCounter++;
+      consoleCountEl.textContent = `${logCounter} 筆訊息`;
+
+      const line = document.createElement("div");
+      line.className = "log-line " + (type === "warn" ? "warn" : type === "error" ? "error" : "");
+      const now = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+      const text = args
+        .map((item) => {
+          if (typeof item === "object" && item !== null) {
+            try { return JSON.stringify(item); } catch (e) { return String(item); }
+          }
+          return String(item);
+        })
+        .join(" ");
+
+      line.innerHTML = `<span class="log-time">[${now}]</span>${escapeHtml(text)}`;
+      consoleOutputEl.appendChild(line);
+      consoleOutputEl.scrollTop = consoleOutputEl.scrollHeight;
+    }
+
+    function clearConsole() {
+      logCounter = 0;
+      consoleCountEl.textContent = "0 筆訊息";
+      consoleOutputEl.innerHTML =
+        '<div class="console-placeholder">// 這裡會顯示 JavaScript 的 console.log() 與錯誤訊息...</div>';
+    }
+
+    function runCode() {
+      const html = htmlCodeEl.value;
+      const css = cssCodeEl.value;
+      const js = jsCodeEl.value;
+
+      const bridgeScript = `
+        <script>
+          (function() {
+            const send = (type, args) => {
+              window.parent.postMessage({ source: "sandbox-console", type, args: Array.from(args) }, "*");
+            };
+            const origLog = console.log;
+            const origWarn = console.warn;
+            const origError = console.error;
+            console.log = function() { origLog.apply(console, arguments); send("log", arguments); };
+            console.warn = function() { origWarn.apply(console, arguments); send("warn", arguments); };
+            console.error = function() { origError.apply(console, arguments); send("error", arguments); };
+            window.onerror = function(msg, url, line) {
+              send("error", ["❌ 執行錯誤 (第 " + line + " 行)：" + msg]);
+            };
+          })();
+        <\/script>
+      `;
+
+      const fullDoc = `<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <style>${css}</style>
+</head>
+<body>
+  ${html}
+  ${bridgeScript}
+  <script>
+    try {
+      ${js}
+    } catch (err) {
+      console.error("❌ 語法或執行錯誤：" + err.message);
+    }
+  <\/script>
+</body>
+</html>`;
+
+      previewFrame.srcdoc = fullDoc;
+      syncStatusEl.textContent = "已同步最新畫面";
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.source === "sandbox-console") {
+        appendLog(event.data.type, event.data.args);
+      }
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    categoryFiltersEl.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        categoryFiltersEl.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        currentCategory = chip.dataset.cat;
+        renderUnitButtons();
+      });
+    });
+
+    [htmlCodeEl, cssCodeEl, jsCodeEl].forEach((textarea) => {
+      textarea.addEventListener("input", () => {
+        if (autoRunCheck.checked) {
+          syncStatusEl.textContent = "編輯中...";
+          clearTimeout(autoRunTimer);
+          autoRunTimer = setTimeout(runCode, 450);
+        } else {
+          syncStatusEl.textContent = "尚未執行（請按執行按鈕）";
+        }
+      });
+
+      textarea.addEventListener("keydown", (e) => {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const start = textarea.selectionStart;
+          const end = textarea.selectionEnd;
+          textarea.value = textarea.value.substring(0, start) + "  " + textarea.value.substring(end);
+          textarea.selectionStart = textarea.selectionEnd = start + 2;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          runCode();
+          showToast("▶ 已執行最新程式碼");
+        }
+      });
+    });
+
+    document.getElementById("runBtn").addEventListener("click", () => {
+      if (isChallengeMode) {
+        syncDndCodeToTextarea(lessons[currentLessonIndex]);
+      }
+      runCode();
+      showToast("▶ 已執行最新程式碼");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      loadLesson(currentLessonIndex);
+      showToast(isChallengeMode ? "↺ 已清空插槽並重新洗牌積木" : "↺ 已重設為本單元完整範例");
+    });
+
+    document.getElementById("clearConsoleBtn").addEventListener("click", clearConsole);
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const activeEl =
+        currentTab === "html" ? htmlCodeEl : currentTab === "css" ? cssCodeEl : jsCodeEl;
+      try {
+        await navigator.clipboard.writeText(activeEl.value);
+        showToast(`📋 已複製 ${currentTab.toUpperCase()} 程式碼！`);
+      } catch (err) {
+        activeEl.select();
+        document.execCommand("copy");
+        showToast(`📋 已複製 ${currentTab.toUpperCase()} 程式碼！`);
+      }
+    });
+
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute("data-theme") === "dark";
+      root.setAttribute("data-theme", isDark ? "light" : "dark");
+      themeBtn.textContent = isDark ? "☀️" : "🌙";
+    });
+
+    // 初始化載入第 1 單元
+    loadLesson(0);
+  </script>
+</body>
+</html>
